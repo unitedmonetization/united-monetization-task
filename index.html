@@ -80,14 +80,15 @@
       measurementId: "G-HCLDHJJKQW"
     };
 
+    const DATABASE_ID = "united-monetization-task";
     const REST_DOC_URL =
-      "https://firestore.googleapis.com/v1/projects/united-monetization-task/databases/(default)/documents/daily_links/current";
+      `https://firestore.googleapis.com/v1/projects/united-monetization-task/databases/${DATABASE_ID}/documents/daily_links/current`;
 
     const app = initializeApp(firebaseConfig);
     const db = initializeFirestore(app, {
       experimentalForceLongPolling: true,
       useFetchStreams: false
-    });
+    }, DATABASE_ID);
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
@@ -101,7 +102,7 @@
       document.getElementById("openBtn3")
     ];
     const errEl = document.getElementById("err");
-    const CACHE_KEY = "um_daily_task_cache_v4";
+    const CACHE_KEY = "um_daily_task_cache_v5";
 
     function isValidHttpsUrl(raw) {
       try {
