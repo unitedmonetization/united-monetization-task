@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>United Monetization - Task Admin</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 440px;
+      margin: 36px auto;
+      padding: 16px;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    .box {
+      background: #fff;
+      padding: 22px;
+      border-radius: 14px;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+    }
+    label { display: block; font-size: 13px; font-weight: 600; margin-top: 10px; }
+    input, button {
+      width: 100%;
+      padding: 11px;
+      margin: 6px 0 8px;
+      box-sizing: border-box;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      font-size: 15px;
+      font-family: inherit;
+    }
+    button { background: #0f172a; color: #fff; border: 0; font-weight: 600; cursor: pointer; }
+    button.secondary { background: #475569; }
+    .hidden { display: none; }
+    .msg { color: #15803d; font-weight: 600; margin-top: 10px; font-size: 14px; }
+    .err { color: #b91c1c; font-weight: 600; margin-top: 10px; font-size: 14px; word-break: break-word; }
+    .meta { font-size: 12px; color: #64748b; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Daily Task Admin</h2>
+
+    <div id="loginBox">
+      <label for="email">Admin Email</label>
+      <input type="email" id="email" value="united.monetization@gmail.com" />
+      <label for="password">Password</label>
+      <input type="password" id="password" placeholder="Password" />
+      <button id="loginBtn" type="button">Login</button>
+    </div>
+
+    <div id="panelBox" class="hidden">
+      <div id="activeUser" class="meta"></div>
+      <label for="title">Task Title</label>
+      <input type="text" id="title" placeholder="उदा. Day 1 Watch Task" />
+
+      <label for="date">Date</label>
+      <input type="date" id="date" />
+
+      <label for="url1">Link 1 (https:// only)</label>
+      <input type="url" id="url1" placeholder="https://example.com/1" />
+
+      <label for="url2">Link 2 (https:// only)</label>
+      <input type="url" id="url2" placeholder="https://example.com/2" />
+
+      <label for="url3">Link 3 (https:// only)</label>
+      <input type="url" id="url3" placeholder="https://example.com/3" />
+
+      <button id="saveBtn" type="button">Save Daily Task</button>
+      <button id="logoutBtn" class="secondary" type="button">Logout</button>
+    </div>
+
+    <div id="msg" class="msg"></div>
+    <div id="err" class="err"></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import {
+      initializeFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAHOCDArgznjouhzPUs1nFbxqHteEiWhQE",
+      authDomain: "united-monetization-task.firebaseapp.com",
+      projectId: "united-monetization-task",
+      storageBucket: "united-monetization-task.firebasestorage.app",
+      messagingSenderId: "80379076936",
+      appId: "1:80379076936:web:df3c2219155f327590937d",
+      measurementId: "G-HCLDHJJKQW"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = initializeFirestore(app, {
+      experimentalForceLongPolling: true,
+      useFetchStreams: false
+    });
+
+    const loginBox = document.getElementById("loginBox");
+    const panelBox = document.getElementById("panelBox");
+    const activeUser = document.getElementById("activeUser");
+    const msgEl = document.getElementById("msg");
+    const errEl = document.getElementById("err");
+
+    const titleEl = document.getElementById("title");
+    const dateEl = document.getElementById("date");
+    const url1El = document.getElementById("url1");
+    const url2El = document.getElementById("url2");
+    const url3El = document.getElementById("url3");
+
+    function isValidHttpsUrl(raw) {
+      try {
+        const u = new URL(String(raw || "").trim());
+        return u.protocol === "https:" && Boolean(u.hostname);
+      } catch {
+        return false;
+      }
+    }
+
+    function clearStatus() {
+      msgEl.textContent = "";
+      errEl.textContent = "";
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      clearStatus();
+      const loggedIn = Boolean(user);
+      loginBox.classList.toggle("hidden", loggedIn);
+      panelBox.classList.toggle("hidden", !loggedIn);
+
+      if (loggedIn) {
+        activeUser.textContent = `Logged in: ${user.email}`;
+        try {
+          const snap = await getDoc(doc(db, "daily_links", "current"));
+          if (snap.exists()) {
+            const d = snap.data();
+            titleEl.value = d.title || "";
+            dateEl.value = d.date || "";
+            url1El.value = d.url1 || "";
+            url2El.value = d.url2 || "";
+            url3El.value = d.url3 || "";
+          }
+        } catch (e) {
+          errEl.textContent = e?.message || "Existing task लोड झाला नाही.";
+        }
+      }
+    });
+
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      clearStatus();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const btn = document.getElementById("loginBtn");
+      btn.disabled = true;
+      btn.textContent = "Logging in...";
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+      } catch (e) {
+        errEl.textContent = e?.message || "Login failed.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Login";
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      clearStatus();
+      await signOut(auth);
+    });
+
+    document.getElementById("saveBtn").addEventListener("click", async () => {
+      clearStatus();
+      const title = titleEl.value.trim();
+      const date = dateEl.value;
+      const url1 = url1El.value.trim();
+      const url2 = url2El.value.trim();
+      const url3 = url3El.value.trim();
+
+      if (!title || !date || !isValidHttpsUrl(url1)) {
+        errEl.textContent = "Title, Date आणि किमान Link 1 (https://) भरा.";
+        return;
+      }
+      if ((url2 && !isValidHttpsUrl(url2)) || (url3 && !isValidHttpsUrl(url3))) {
+        errEl.textContent = "Link 2 किंवा Link 3 भरल्यास ती valid https:// असावी.";
+        return;
+      }
+
+      const btn = document.getElementById("saveBtn");
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+      try {
+        await Promise.race([
+          setDoc(
+            doc(db, "daily_links", "current"),
+            { title, date, url1, url2, url3, updatedAt: serverTimestamp() },
+            { merge: true }
+          ),
+          new Promise((_, reject) =>
+            setTimeout(() => reject(new Error("Save timed out.")), 10000)
+          )
+        ]);
+        msgEl.textContent = "आजचा टास्क सेव्ह झाला!";
+      } catch (e) {
+        errEl.textContent = e?.message || "Save करता आला नाही.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Save Daily Task";
+      }
+    });
+  </script>
+</body>
+</html>
