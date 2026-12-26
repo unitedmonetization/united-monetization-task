@@ -83,13 +83,6 @@
       signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-    import {
-      initializeFirestore,
-      doc,
-      getDoc,
-      setDoc,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAHOCDArgznjouhzPUs1nFbxqHteEiWhQE",
@@ -101,12 +94,11 @@
       measurementId: "G-HCLDHJJKQW"
     };
 
+    const REST_DOC_URL =
+      "https://firestore.googleapis.com/v1/projects/united-monetization-task/databases/(default)/documents/daily_links/current";
+
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
-    const db = initializeFirestore(app, {
-      experimentalForceLongPolling: true,
-      useFetchStreams: false
-    });
 
     const loginBox = document.getElementById("loginBox");
     const panelBox = document.getElementById("panelBox");
@@ -134,6 +126,20 @@
       errEl.textContent = "";
     }
 
+    async function loadExistingTaskRest() {
+      try {
+        const res = await fetch(REST_DOC_URL, { cache: "no-store" });
+        if (!res.ok) return;
+        const json = await res.json();
+        const f = json?.fields || {};
+        titleEl.value = f.title?.stringValue || "";
+        dateEl.value = f.date?.stringValue || "";
+        url1El.value = f.url1?.stringValue || "";
+        url2El.value = f.url2?.stringValue || "";
+        url3El.value = f.url3?.stringValue || "";
+      } catch {}
+    }
+
     onAuthStateChanged(auth, async (user) => {
       clearStatus();
       const loggedIn = Boolean(user);
@@ -142,19 +148,7 @@
 
       if (loggedIn) {
         activeUser.textContent = `Logged in: ${user.email}`;
-        try {
-          const snap = await getDoc(doc(db, "daily_links", "current"));
-          if (snap.exists()) {
-            const d = snap.data();
-            titleEl.value = d.title || "";
-            dateEl.value = d.date || "";
-            url1El.value = d.url1 || "";
-            url2El.value = d.url2 || "";
-            url3El.value = d.url3 || "";
-          }
-        } catch (e) {
-          errEl.textContent = e?.message || "Existing task लोड झाला नाही.";
-        }
+        await loadExistingTaskRest();
       }
     });
 
@@ -200,20 +194,49 @@
       const btn = document.getElementById("saveBtn");
       btn.disabled = true;
       btn.textContent = "Saving...";
+
       try {
-        await Promise.race([
-          setDoc(
-            doc(db, "daily_links", "current"),
-            { title, date, url1, url2, url3, updatedAt: serverTimestamp() },
-            { merge: true }
-          ),
-          new Promise((_, reject) =>
-            setTimeout(() => reject(new Error("Save timed out.")), 10000)
-          )
-        ]);
+        const user = auth.currentUser;
+        if (!user) throw new Error("आधी Login करा.");
+        const idToken = await user.getIdToken(true);
+
+        const fields = {
+          title: { stringValue: title },
+          date: { stringValue: date },
+          url1: { stringValue: url1 },
+          url2: { stringValue: url2 },
+          url3: { stringValue: url3 },
+          updatedAt: { timestampValue: new Date().toISOString() }
+        };
+
+        const patchUrl =
+          `${REST_DOC_URL}?updateMask.fieldPaths=title&updateMask.fieldPaths=date` +
+          `&updateMask.fieldPaths=url1&updateMask.fieldPaths=url2&updateMask.fieldPaths=url3` +
+          `&updateMask.fieldPaths=updatedAt`;
+
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 12000);
+
+        const res = await fetch(patchUrl, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${idToken}`
+          },
+          body: JSON.stringify({ fields }),
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+
+        if (!res.ok) {
+          const errJson = await res.json().catch(() => ({}));
+          throw new Error(errJson?.error?.message || `HTTP ${res.status}`);
+        }
+
         msgEl.textContent = "आजचा टास्क सेव्ह झाला!";
       } catch (e) {
-        errEl.textContent = e?.message || "Save करता आला नाही.";
+        errEl.textContent =
+          e?.name === "AbortError" ? "Save timed out." : (e?.message || "Save करता आला नाही.");
       } finally {
         btn.disabled = false;
         btn.textContent = "Save Daily Task";
