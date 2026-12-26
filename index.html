@@ -67,8 +67,7 @@
     import {
       initializeFirestore,
       doc,
-      getDoc,
-      onSnapshot
+      getDoc
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -80,6 +79,9 @@
       appId: "1:80379076936:web:df3c2219155f327590937d",
       measurementId: "G-HCLDHJJKQW"
     };
+
+    const REST_DOC_URL =
+      "https://firestore.googleapis.com/v1/projects/united-monetization-task/databases/(default)/documents/daily_links/current";
 
     const app = initializeApp(firebaseConfig);
     const db = initializeFirestore(app, {
@@ -99,7 +101,7 @@
       document.getElementById("openBtn3")
     ];
     const errEl = document.getElementById("err");
-    const CACHE_KEY = "um_daily_task_cache_v3";
+    const CACHE_KEY = "um_daily_task_cache_v4";
 
     function isValidHttpsUrl(raw) {
       try {
@@ -134,45 +136,61 @@
       setBtn(openBtns[2], data.url3);
     }
 
+    function normalizeRestDoc(json) {
+      const f = json?.fields;
+      if (!f) return null;
+      return {
+        title: f.title?.stringValue || "",
+        date: f.date?.stringValue || "",
+        url1: f.url1?.stringValue || "",
+        url2: f.url2?.stringValue || "",
+        url3: f.url3?.stringValue || ""
+      };
+    }
+
+    async function loadTask() {
+      errEl.textContent = "";
+      try {
+        const snap = await getDoc(doc(db, "daily_links", "current"));
+        if (snap.exists()) {
+          const data = snap.data();
+          localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+          renderTask(data);
+          return;
+        }
+      } catch {}
+
+      try {
+        const res = await fetch(REST_DOC_URL, { cache: "no-store" });
+        if (res.status === 404) {
+          renderTask(null);
+          return;
+        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        const data = normalizeRestDoc(json);
+        localStorage.setItem(CACHE_KEY, JSON.stringify(data));
+        renderTask(data);
+      } catch (e) {
+        try {
+          const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+          if (cached) {
+            renderTask(cached);
+            errEl.textContent = "ऑफलाइन कॅशमधील टास्क दिसत आहे.";
+            return;
+          }
+        } catch {}
+        errEl.textContent = e?.message || "Task load करता आला नाही.";
+      }
+    }
+
     try {
       const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
       if (cached) renderTask(cached);
     } catch {}
 
-    const taskRef = doc(db, "daily_links", "current");
-
-    async function loadOnce() {
-      try {
-        const snap = await getDoc(taskRef);
-        if (snap.exists()) {
-          const data = snap.data();
-          localStorage.setItem(CACHE_KEY, JSON.stringify(data));
-          renderTask(data);
-        } else {
-          renderTask(null);
-        }
-      } catch (e) {
-        errEl.textContent = e?.message || "Task load करता आला नाही.";
-      }
-    }
-
-    document.getElementById("refreshBtn").addEventListener("click", loadOnce);
-
-    onSnapshot(
-      taskRef,
-      (snap) => {
-        if (snap.exists()) {
-          const data = snap.data();
-          localStorage.setItem(CACHE_KEY, JSON.stringify(data));
-          renderTask(data);
-        } else {
-          renderTask(null);
-        }
-      },
-      (e) => {
-        errEl.textContent = e?.message || "Live update बंद आहे (Refresh दाबा).";
-      }
-    );
+    document.getElementById("refreshBtn").addEventListener("click", loadTask);
+    loadTask();
   </script>
 </body>
 </html>
