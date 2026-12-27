@@ -63,32 +63,8 @@
   </div>
 
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-    import {
-      initializeFirestore,
-      doc,
-      getDoc
-    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyAHOCDArgznjouhzPUs1nFbxqHteEiWhQE",
-      authDomain: "united-monetization-task.firebaseapp.com",
-      projectId: "united-monetization-task",
-      storageBucket: "united-monetization-task.firebasestorage.app",
-      messagingSenderId: "80379076936",
-      appId: "1:80379076936:web:df3c2219155f327590937d",
-      measurementId: "G-HCLDHJJKQW"
-    };
-
-    const DATABASE_ID = "united-monetization-task";
-    const REST_DOC_URL =
-      `https://firestore.googleapis.com/v1/projects/united-monetization-task/databases/${DATABASE_ID}/documents/daily_links/current`;
-
-    const app = initializeApp(firebaseConfig);
-    const db = initializeFirestore(app, {
-      experimentalForceLongPolling: true,
-      useFetchStreams: false
-    }, DATABASE_ID);
+    const RTDB_URL = "https://united-monetization-task-default-rtdb.firebaseio.com/daily_links/current.json";
+    const CACHE_KEY = "um_daily_task_rtdb_cache_v1";
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
@@ -102,7 +78,6 @@
       document.getElementById("openBtn3")
     ];
     const errEl = document.getElementById("err");
-    const CACHE_KEY = "um_daily_task_cache_v5";
 
     function isValidHttpsUrl(raw) {
       try {
@@ -137,39 +112,12 @@
       setBtn(openBtns[2], data.url3);
     }
 
-    function normalizeRestDoc(json) {
-      const f = json?.fields;
-      if (!f) return null;
-      return {
-        title: f.title?.stringValue || "",
-        date: f.date?.stringValue || "",
-        url1: f.url1?.stringValue || "",
-        url2: f.url2?.stringValue || "",
-        url3: f.url3?.stringValue || ""
-      };
-    }
-
     async function loadTask() {
       errEl.textContent = "";
       try {
-        const snap = await getDoc(doc(db, "daily_links", "current"));
-        if (snap.exists()) {
-          const data = snap.data();
-          localStorage.setItem(CACHE_KEY, JSON.stringify(data));
-          renderTask(data);
-          return;
-        }
-      } catch {}
-
-      try {
-        const res = await fetch(REST_DOC_URL, { cache: "no-store" });
-        if (res.status === 404) {
-          renderTask(null);
-          return;
-        }
+        const res = await fetch(RTDB_URL, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json();
-        const data = normalizeRestDoc(json);
+        const data = await res.json();
         localStorage.setItem(CACHE_KEY, JSON.stringify(data));
         renderTask(data);
       } catch (e) {
