@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>United Monetization - Daily Task</title>
+  <title>United Monetization DTH - Daily Task</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0f172a" />
   <style>
@@ -42,6 +42,26 @@
     button.secondary { background: #e2e8f0; color: #0f172a; margin-top: 14px; }
     .err { color: #b91c1c; font-size: 13px; margin-top: 12px; font-weight: 600; word-break: break-word; }
     .hint { font-size: 12px; color: #64748b; margin-top: 16px; line-height: 1.5; }
+    .weekly-box { margin-top: 22px; border-top: 1px solid #e2e8f0; padding-top: 14px; }
+    .week-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+    }
+    .week-date { font-weight: 700; font-size: 14px; }
+    .week-title { font-size: 13px; color: #334155; margin: 4px 0 8px; }
+    .week-links a {
+      display: inline-block;
+      margin: 0 8px 6px 0;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: #0f172a;
+      color: #fff;
+      text-decoration: none;
+      font-size: 13px;
+    }
   </style>
 </head>
 <body>
@@ -56,6 +76,11 @@
     <button id="refreshBtn" class="btn secondary" type="button">Refresh Task</button>
     <div id="err" class="err"></div>
 
+    <div class="weekly-box">
+      <h3>गेल्या ७ दिवसांचे टास्क</h3>
+      <div id="weeklyList" class="meta">लोड होत आहे...</div>
+    </div>
+
     <p class="hint">
       iPhone (Safari): <strong>Share → Add to Home Screen</strong><br />
       Android (Chrome): <strong>⋮ → Install app / Add to Home screen</strong>
@@ -63,9 +88,9 @@
   </div>
 
   <script type="module">
-    const RTDB_URL =
-      "https://united-monetization-task-default-rtdb.asia-southeast1.firebasedatabase.app/daily_links/current.json";
-    const CACHE_KEY = "um_daily_task_rtdb_cache_v3";
+    const BASE_URL =
+      "https://united-monetization-dth-default-rtdb.asia-southeast1.firebasedatabase.app/daily_links";
+    const CACHE_KEY = "um_dth_daily_task_cache_v3";
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
@@ -79,6 +104,7 @@
       document.getElementById("openBtn3")
     ];
     const errEl = document.getElementById("err");
+    const weeklyListEl = document.getElementById("weeklyList");
 
     function isValidHttpsUrl(raw) {
       try {
@@ -87,6 +113,20 @@
       } catch {
         return false;
       }
+    }
+
+    function cutoffDateStr(daysAgo = 7) {
+      const d = new Date();
+      d.setDate(d.getDate() - daysAgo);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function formatTime(ts) {
+      if (!ts) return "";
+      return new Date(ts).toLocaleTimeString("mr-IN", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
     }
 
     function setBtn(btn, rawUrl) {
@@ -98,6 +138,20 @@
       }
     }
 
+    function normalizeDayMap(rawVal) {
+      if (!rawVal || typeof rawVal !== "object") return [];
+      const entries = [];
+      if (rawVal.title || rawVal.url1 || rawVal.url2 || rawVal.url3) {
+        entries.push(["legacy", rawVal]);
+      }
+      for (const [k, v] of Object.entries(rawVal)) {
+        if (v && typeof v === "object" && (v.title || v.url1 || v.url2 || v.url3)) {
+          entries.push([k, v]);
+        }
+      }
+      return entries;
+    }
+
     function renderTask(data) {
       errEl.textContent = "";
       if (!data) {
@@ -107,25 +161,76 @@
         return;
       }
       titleEl.textContent = data.title || "Today's Task";
-      dateEl.textContent = data.date ? `Date: ${data.date}` : "";
+      const tPart = data.timeLabel || formatTime(data.updatedAt);
+      dateEl.textContent = data.date
+        ? `Date: ${data.date}${tPart ? ` • ${tPart}` : ""}`
+        : "";
       setBtn(openBtns[0], data.url1);
       setBtn(openBtns[1], data.url2);
       setBtn(openBtns[2], data.url3);
     }
 
+    function renderWeekly(data) {
+      if (!data) {
+        weeklyListEl.textContent = "गेल्या ७ दिवसांचा डेटा उपलब्ध नाही.";
+        return;
+      }
+      const cutoff = cutoffDateStr(7);
+      const entries = [];
+      for (const [dt, dayObj] of Object.entries(data)) {
+        if (dt < cutoff) continue;
+        for (const [entryKey, item] of normalizeDayMap(dayObj)) {
+          entries.push({ dt, entryKey, item: item || {} });
+        }
+      }
+
+      entries.sort(
+        (a, b) => (b.item.updatedAt || 0) - (a.item.updatedAt || 0) || b.dt.localeCompare(a.dt)
+      );
+
+      if (!entries.length) {
+        weeklyListEl.textContent = "गेल्या ७ दिवसांचा डेटा उपलब्ध नाही.";
+        return;
+      }
+
+      weeklyListEl.innerHTML = "";
+      for (const { dt, entryKey, item } of entries) {
+        const tLabel = item.timeLabel || formatTime(item.updatedAt) || entryKey;
+        const div = document.createElement("div");
+        div.className = "week-item";
+        div.innerHTML = `
+          <div class="week-date">${dt} • ${tLabel}</div>
+          <div class="week-title">${item.title || ""}</div>
+          <div class="week-links">
+            ${isValidHttpsUrl(item.url1) ? `<a href="${item.url1}" target="_blank" rel="noopener">Link 1</a>` : ""}
+            ${isValidHttpsUrl(item.url2) ? `<a href="${item.url2}" target="_blank" rel="noopener">Link 2</a>` : ""}
+            ${isValidHttpsUrl(item.url3) ? `<a href="${item.url3}" target="_blank" rel="noopener">Link 3</a>` : ""}
+          </div>
+        `;
+        weeklyListEl.appendChild(div);
+      }
+    }
+
     async function loadTask() {
       errEl.textContent = "";
       try {
-        const res = await fetch(RTDB_URL, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        localStorage.setItem(CACHE_KEY, JSON.stringify(data));
-        renderTask(data);
+        const [rCur, rWeek] = await Promise.all([
+          fetch(`${BASE_URL}/current.json`, { cache: "no-store" }),
+          fetch(`${BASE_URL}/weekly_history.json`, { cache: "no-store" })
+        ]);
+        if (!rCur.ok) throw new Error(`HTTP ${rCur.status}`);
+        const curData = await rCur.json();
+        const weekData = rWeek.ok ? await rWeek.json() : null;
+
+        localStorage.setItem(CACHE_KEY, JSON.stringify({ curData, weekData }));
+        renderTask(curData);
+        renderWeekly(weekData);
       } catch (e) {
         try {
           const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
-          if (cached) {
-            renderTask(cached);
+          if (cached?.curData) {
+            renderTask(cached.curData);
+            renderWeekly(cached.weekData || null);
             errEl.textContent = "ऑफलाइन कॅशमधील टास्क दिसत आहे.";
             return;
           }
@@ -136,7 +241,10 @@
 
     try {
       const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
-      if (cached) renderTask(cached);
+      if (cached?.curData) {
+        renderTask(cached.curData);
+        renderWeekly(cached.weekData || null);
+      }
     } catch {}
 
     document.getElementById("refreshBtn").addEventListener("click", loadTask);
