@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>United Monetization - Task Admin</title>
+  <title>United Monetization DTH - Task Admin</title>
   <style>
     body {
       font-family: system-ui, -apple-system, sans-serif;
-      max-width: 440px;
-      margin: 36px auto;
+      max-width: 480px;
+      margin: 28px auto;
       padding: 16px;
       background: #f8fafc;
       color: #0f172a;
@@ -29,18 +29,62 @@
       border: 1px solid #cbd5e1;
       font-size: 15px;
       font-family: inherit;
+      background: #fff;
     }
+    .link-group {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      background: #f8fafc;
+    }
+    .link-group label { margin-top: 0; }
+    .link-group input { margin-bottom: 6px; background: #fff; }
     button { background: #0f172a; color: #fff; border: 0; font-weight: 600; cursor: pointer; }
     button.secondary { background: #475569; }
+    button.danger { background: #b91c1c; }
+    button.success { background: #15803d; }
+    button.small { width: auto; padding: 6px 10px; font-size: 13px; margin: 6px 4px 0 0; display: inline-block; }
     .hidden { display: none; }
     .msg { color: #15803d; font-weight: 600; margin-top: 10px; font-size: 14px; }
     .err { color: #b91c1c; font-weight: 600; margin-top: 10px; font-size: 14px; word-break: break-word; }
     .meta { font-size: 12px; color: #64748b; margin-bottom: 8px; }
+    .edited-badge {
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 6px;
+      margin-left: 6px;
+      font-weight: 600;
+    }
+    .history-box { margin-top: 20px; border-top: 1px solid #e2e8f0; padding-top: 14px; }
+    .hist-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+    }
+    .hist-date { font-weight: 700; font-size: 14px; }
+    .hist-title { font-size: 13px; color: #334155; margin: 3px 0 6px; }
+    .hist-row { font-size: 12px; color: #0f172a; margin: 4px 0; word-break: break-all; }
+    .hist-note { color: #475569; font-style: italic; margin-left: 4px; }
+    .inline-edit-box {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 8px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+    }
+    .inline-edit-box label { font-size: 12px; margin-top: 6px; }
+    .inline-edit-box input { padding: 8px; font-size: 13px; margin: 4px 0 6px; }
+    .inline-err { color: #b91c1c; font-size: 12px; font-weight: 600; margin-top: 6px; }
   </style>
 </head>
 <body>
   <div class="box">
-    <h2>Daily Task Admin</h2>
+    <h2>Daily Task Admin (DTH)</h2>
 
     <div id="loginBox">
       <label for="email">Admin Email</label>
@@ -52,23 +96,38 @@
 
     <div id="panelBox" class="hidden">
       <div id="activeUser" class="meta"></div>
+
       <label for="title">Task Title</label>
-      <input type="text" id="title" placeholder="उदा. Day 1 Watch Task" />
+      <input type="text" id="title" placeholder="उदा. Watch Task" />
 
       <label for="date">Date</label>
       <input type="date" id="date" />
 
-      <label for="url1">Link 1 (https:// only)</label>
-      <input type="url" id="url1" placeholder="https://example.com/1" />
+      <div class="link-group">
+        <label for="url1">Link 1 (https:// only)</label>
+        <input type="url" id="url1" placeholder="https://example.com/1" />
+        <input type="text" id="note1" placeholder="Link 1 Text / Note (Admin History only)" />
+      </div>
 
-      <label for="url2">Link 2 (https:// only)</label>
-      <input type="url" id="url2" placeholder="https://example.com/2" />
+      <div class="link-group">
+        <label for="url2">Link 2 (https:// only)</label>
+        <input type="url" id="url2" placeholder="https://example.com/2" />
+        <input type="text" id="note2" placeholder="Link 2 Text / Note (Admin History only)" />
+      </div>
 
-      <label for="url3">Link 3 (https:// only)</label>
-      <input type="url" id="url3" placeholder="https://example.com/3" />
+      <div class="link-group">
+        <label for="url3">Link 3 (https:// only)</label>
+        <input type="url" id="url3" placeholder="https://example.com/3" />
+        <input type="text" id="note3" placeholder="Link 3 Text / Note (Admin History only)" />
+      </div>
 
-      <button id="saveBtn" type="button">Save Daily Task</button>
+      <button id="saveBtn" type="button">Publish Task (Timestamp)</button>
       <button id="logoutBtn" class="secondary" type="button">Logout</button>
+
+      <div class="history-box">
+        <h3>संपूर्ण हिस्ट्री (Admin Only)</h3>
+        <div id="historyList" class="meta">लोड होत आहे...</div>
+      </div>
     </div>
 
     <div id="msg" class="msg"></div>
@@ -85,17 +144,17 @@
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyAHOCDArgznjouhzPUs1nFbxqHteEiWhQE",
-      authDomain: "united-monetization-task.firebaseapp.com",
-      projectId: "united-monetization-task",
-      storageBucket: "united-monetization-task.firebasestorage.app",
-      messagingSenderId: "80379076936",
-      appId: "1:80379076936:web:df3c2219155f327590937d",
-      measurementId: "G-HCLDHJJKQW"
+      apiKey: "AIzaSyANLFfpXL-xKZA1IgpyMM7GcyBZ2RDYQXg",
+      authDomain: "united-monetization-dth.firebaseapp.com",
+      projectId: "united-monetization-dth",
+      storageBucket: "united-monetization-dth.firebasestorage.app",
+      messagingSenderId: "816839609735",
+      appId: "1:816839609735:web:10d70b56f5bde20b779722",
+      measurementId: "G-RWMQZJX6XF"
     };
 
-    const RTDB_URL =
-      "https://united-monetization-task-default-rtdb.asia-southeast1.firebasedatabase.app/daily_links/current.json";
+    const BASE_URL =
+      "https://united-monetization-dth-default-rtdb.asia-southeast1.firebasedatabase.app/daily_links";
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -103,14 +162,19 @@
     const loginBox = document.getElementById("loginBox");
     const panelBox = document.getElementById("panelBox");
     const activeUser = document.getElementById("activeUser");
+    const saveBtn = document.getElementById("saveBtn");
     const msgEl = document.getElementById("msg");
     const errEl = document.getElementById("err");
+    const historyListEl = document.getElementById("historyList");
 
     const titleEl = document.getElementById("title");
     const dateEl = document.getElementById("date");
     const url1El = document.getElementById("url1");
     const url2El = document.getElementById("url2");
     const url3El = document.getElementById("url3");
+    const note1El = document.getElementById("note1");
+    const note2El = document.getElementById("note2");
+    const note3El = document.getElementById("note3");
 
     function isValidHttpsUrl(raw) {
       try {
@@ -121,23 +185,386 @@
       }
     }
 
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     function clearStatus() {
       msgEl.textContent = "";
       errEl.textContent = "";
     }
 
+    function cutoffDateStr(daysAgo = 7) {
+      const d = new Date();
+      d.setDate(d.getDate() - daysAgo);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function formatTime(ts) {
+      if (!ts) return "";
+      return new Date(ts).toLocaleTimeString("mr-IN", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+    }
+
+    function normalizeDayMap(rawVal) {
+      if (!rawVal || typeof rawVal !== "object") return [];
+      const entries = [];
+      if (rawVal.title || rawVal.url1 || rawVal.url2 || rawVal.url3) {
+        entries.push(["legacy", rawVal]);
+      }
+      for (const [k, v] of Object.entries(rawVal)) {
+        if (v && typeof v === "object" && (v.title || v.url1 || v.url2 || v.url3)) {
+          entries.push([k, v]);
+        }
+      }
+      return entries;
+    }
+
     async function loadExistingTask() {
       try {
-        const res = await fetch(RTDB_URL, { cache: "no-store" });
+        const res = await fetch(`${BASE_URL}/current.json`, { cache: "no-store" });
         if (!res.ok) return;
         const data = await res.json();
         if (!data) return;
         titleEl.value = data.title || "";
-        dateEl.value = data.date || "";
+        dateEl.value = data.date || new Date().toISOString().slice(0, 10);
         url1El.value = data.url1 || "";
         url2El.value = data.url2 || "";
         url3El.value = data.url3 || "";
       } catch {}
+    }
+
+    async function saveInlineEdit(user, dt, entryKey, originalItem, timeLabel, inlineForm, inlineErrEl, saveInlineBtn) {
+      clearStatus();
+      inlineErrEl.textContent = "";
+
+      const title = inlineForm.title.value.trim();
+      const date = inlineForm.date.value;
+      const url1 = inlineForm.url1.value.trim();
+      const url2 = inlineForm.url2.value.trim();
+      const url3 = inlineForm.url3.value.trim();
+      const note1 = inlineForm.note1.value.trim();
+      const note2 = inlineForm.note2.value.trim();
+      const note3 = inlineForm.note3.value.trim();
+
+      if (!title || !date || !isValidHttpsUrl(url1)) {
+        inlineErrEl.textContent = "Title, Date आणि किमान Link 1 (https://) भरा.";
+        return;
+      }
+      if ((url2 && !isValidHttpsUrl(url2)) || (url3 && !isValidHttpsUrl(url3))) {
+        inlineErrEl.textContent = "Link 2 किंवा Link 3 भरल्यास ती valid https:// असावी.";
+        return;
+      }
+
+      saveInlineBtn.disabled = true;
+      saveInlineBtn.textContent = "Saving...";
+
+      try {
+        const idToken = await user.getIdToken(true);
+        const updatedAt = originalItem.updatedAt || Date.now();
+        const keptTimeLabel = originalItem.timeLabel || timeLabel;
+
+        // Users साठी फक्त लिंक्स (notes आणि edited टॅग नाहीत)
+        const publicPayload = { title, date, timeLabel: keptTimeLabel, url1, url2, url3, updatedAt };
+        const historyPayload = {
+          ...publicPayload,
+          note1,
+          note2,
+          note3,
+          edited: true,
+          editedAt: Date.now()
+        };
+
+        const sendJson = (path, method, bodyObj) =>
+          fetch(`${BASE_URL}/${path}.json?auth=${encodeURIComponent(idToken)}`, {
+            method,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(bodyObj),
+            cache: "no-store"
+          });
+
+        const encTargetDate = encodeURIComponent(dt);
+        const encKey = encodeURIComponent(entryKey);
+
+        const requests = [];
+        if (entryKey === "legacy") {
+          requests.push(sendJson(`history/${encTargetDate}`, "PATCH", historyPayload));
+          requests.push(sendJson(`weekly_history/${encTargetDate}`, "PATCH", publicPayload));
+        } else {
+          requests.push(sendJson(`history/${encTargetDate}/${encKey}`, "PUT", historyPayload));
+          requests.push(sendJson(`weekly_history/${encTargetDate}/${encKey}`, "PUT", publicPayload));
+        }
+
+        // फक्त हाच टास्क सध्या current वर असेल तरच current अपडेट करा
+        const curRes = await fetch(`${BASE_URL}/current.json`, { cache: "no-store" });
+        const curData = curRes.ok ? await curRes.json() : null;
+        const shouldUpdateCurrent =
+          curData &&
+          ((originalItem.updatedAt && curData.updatedAt === originalItem.updatedAt) ||
+            (entryKey === "legacy" && curData.date === dt && !curData.timeLabel));
+
+        if (shouldUpdateCurrent) {
+          requests.push(sendJson("current", "PUT", publicPayload));
+        }
+
+        const results = await Promise.all(requests);
+        for (const r of results) {
+          if (!r.ok) {
+            const errJson = await r.json().catch(() => ({}));
+            throw new Error(errJson?.error || `HTTP ${r.status}`);
+          }
+        }
+
+        await loadAdminHistory(user);
+        msgEl.textContent = `${dt} (${keptTimeLabel}) टास्क अपडेट झाला (Edited).`;
+      } catch (e) {
+        inlineErrEl.textContent = e?.message || "Update करता आला नाही.";
+      } finally {
+        saveInlineBtn.disabled = false;
+        saveInlineBtn.textContent = "Save Changes";
+      }
+    }
+
+    async function deleteTaskEntry(user, dt, entryKey, updatedAt) {
+      if (!confirm(`${dt} (${entryKey}) हा टास्क डिलीट करायचा आहे का?`)) return;
+
+      clearStatus();
+      try {
+        const idToken = await user.getIdToken(true);
+        const encDate = encodeURIComponent(dt);
+        const encKey = encodeURIComponent(entryKey);
+
+        const delPath = (path) =>
+          fetch(`${BASE_URL}/${path}.json?auth=${encodeURIComponent(idToken)}`, {
+            method: "DELETE",
+            cache: "no-store"
+          });
+
+        const clearLegacyFields = (path) =>
+          fetch(`${BASE_URL}/${path}.json?auth=${encodeURIComponent(idToken)}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              title: null,
+              date: null,
+              timeLabel: null,
+              url1: null,
+              url2: null,
+              url3: null,
+              note1: null,
+              note2: null,
+              note3: null,
+              updatedAt: null
+            }),
+            cache: "no-store"
+          });
+
+        const requests =
+          entryKey === "legacy"
+            ? [clearLegacyFields(`history/${encDate}`), clearLegacyFields(`weekly_history/${encDate}`)]
+            : [
+                delPath(`history/${encDate}/${encKey}`),
+                delPath(`weekly_history/${encDate}/${encKey}`)
+              ];
+
+        const curRes = await fetch(`${BASE_URL}/current.json`, { cache: "no-store" });
+        const curData = curRes.ok ? await curRes.json() : null;
+        if (
+          curData &&
+          ((updatedAt && curData.updatedAt === updatedAt) ||
+            (entryKey === "legacy" && curData.date === dt && !curData.timeLabel))
+        ) {
+          requests.push(delPath("current"));
+        }
+
+        const results = await Promise.all(requests);
+        for (const r of results) {
+          if (!r.ok) {
+            const errJson = await r.json().catch(() => ({}));
+            throw new Error(errJson?.error || `HTTP ${r.status}`);
+          }
+        }
+
+        await loadAdminHistory(user);
+        msgEl.textContent = `${dt} मधील टास्क डिलीट झाला (तारीख/इतर टास्क सुरक्षित).`;
+      } catch (e) {
+        errEl.textContent = e?.message || "Delete करता आला नाही.";
+      }
+    }
+
+    async function loadAdminHistory(user) {
+      try {
+        const idToken = await user.getIdToken();
+        const res = await fetch(
+          `${BASE_URL}/history.json?auth=${encodeURIComponent(idToken)}`,
+          { cache: "no-store" }
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!data) {
+          historyListEl.textContent = "अजून हिस्ट्री नाही.";
+          return;
+        }
+
+        const flat = [];
+        for (const [dt, dayObj] of Object.entries(data)) {
+          for (const [entryKey, item] of normalizeDayMap(dayObj)) {
+            flat.push({ dt, entryKey, item: item || {} });
+          }
+        }
+        flat.sort(
+          (a, b) => (b.item.updatedAt || 0) - (a.item.updatedAt || 0) || b.dt.localeCompare(a.dt)
+        );
+
+        if (!flat.length) {
+          historyListEl.textContent = "अजून हिस्ट्री नाही.";
+          return;
+        }
+
+        historyListEl.innerHTML = "";
+        for (const { dt, entryKey, item } of flat) {
+          const timeLabel = item.timeLabel || formatTime(item.updatedAt) || entryKey;
+          const editedBadge = item.edited
+            ? `<span class="edited-badge">Edited</span>`
+            : "";
+
+          const rows = [
+            [1, item.url1, item.note1],
+            [2, item.url2, item.note2],
+            [3, item.url3, item.note3]
+          ]
+            .filter(([, u, n]) => u || n)
+            .map(([idx, u, n]) => {
+              const linkHtml = isValidHttpsUrl(u)
+                ? `<a href="${escapeHtml(u.trim())}" target="_blank" rel="noopener">Link ${idx}</a>`
+                : `<span>Link ${idx}</span>`;
+              const noteHtml = n ? `<span class="hist-note">— ${escapeHtml(n)}</span>` : "";
+              return `<div class="hist-row">${linkHtml}${noteHtml}</div>`;
+            })
+            .join("");
+
+          const div = document.createElement("div");
+          div.className = "hist-item";
+
+          const viewDiv = document.createElement("div");
+          viewDiv.innerHTML = `
+            <div class="hist-date">${escapeHtml(dt)} • ${escapeHtml(timeLabel)}${editedBadge}</div>
+            <div class="hist-title">${escapeHtml(item.title || "")}</div>
+            ${rows}
+          `;
+
+          const btnRow = document.createElement("div");
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "small secondary";
+          editBtn.textContent = "Edit";
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "small danger";
+          delBtn.textContent = "Delete";
+          delBtn.addEventListener("click", () =>
+            deleteTaskEntry(user, dt, entryKey, item.updatedAt)
+          );
+
+          btnRow.appendChild(editBtn);
+          btnRow.appendChild(delBtn);
+
+          // Inline edit box (सुरुवातीला लपवलेला)
+          const editBox = document.createElement("div");
+          editBox.className = "inline-edit-box hidden";
+          editBox.innerHTML = `
+            <label>Task Title</label>
+            <input type="text" data-field="title" value="${escapeHtml(item.title || "")}" />
+            <label>Date</label>
+            <input type="date" data-field="date" value="${escapeHtml(item.date || dt)}" />
+            <label>Link 1 & Note</label>
+            <input type="url" data-field="url1" value="${escapeHtml(item.url1 || "")}" placeholder="https://..." />
+            <input type="text" data-field="note1" value="${escapeHtml(item.note1 || "")}" placeholder="Admin note 1" />
+            <label>Link 2 & Note</label>
+            <input type="url" data-field="url2" value="${escapeHtml(item.url2 || "")}" placeholder="https://..." />
+            <input type="text" data-field="note2" value="${escapeHtml(item.note2 || "")}" placeholder="Admin note 2" />
+            <label>Link 3 & Note</label>
+            <input type="url" data-field="url3" value="${escapeHtml(item.url3 || "")}" placeholder="https://..." />
+            <input type="text" data-field="note3" value="${escapeHtml(item.note3 || "")}" placeholder="Admin note 3" />
+            <div class="inline-err" data-field="err"></div>
+          `;
+
+          const saveInlineBtn = document.createElement("button");
+          saveInlineBtn.type = "button";
+          saveInlineBtn.className = "small success";
+          saveInlineBtn.textContent = "Save Changes";
+
+          const cancelInlineBtn = document.createElement("button");
+          cancelInlineBtn.type = "button";
+          cancelInlineBtn.className = "small secondary";
+          cancelInlineBtn.textContent = "Cancel";
+
+          const inlineForm = {
+            title: editBox.querySelector('[data-field="title"]'),
+            date: editBox.querySelector('[data-field="date"]'),
+            url1: editBox.querySelector('[data-field="url1"]'),
+            url2: editBox.querySelector('[data-field="url2"]'),
+            url3: editBox.querySelector('[data-field="url3"]'),
+            note1: editBox.querySelector('[data-field="note1"]'),
+            note2: editBox.querySelector('[data-field="note2"]'),
+            note3: editBox.querySelector('[data-field="note3"]')
+          };
+          const inlineErrEl = editBox.querySelector('[data-field="err"]');
+
+          editBtn.addEventListener("click", () => {
+            editBox.classList.toggle("hidden");
+            inlineErrEl.textContent = "";
+          });
+
+          cancelInlineBtn.addEventListener("click", () => {
+            editBox.classList.add("hidden");
+            inlineErrEl.textContent = "";
+          });
+
+          saveInlineBtn.addEventListener("click", () =>
+            saveInlineEdit(user, dt, entryKey, item, timeLabel, inlineForm, inlineErrEl, saveInlineBtn)
+          );
+
+          editBox.appendChild(saveInlineBtn);
+          editBox.appendChild(cancelInlineBtn);
+
+          div.appendChild(viewDiv);
+          div.appendChild(btnRow);
+          div.appendChild(editBox);
+          historyListEl.appendChild(div);
+        }
+      } catch (e) {
+        historyListEl.textContent = `हिस्ट्री लोड झाली नाही: ${e?.message || ""}`;
+      }
+    }
+
+    async function pruneOldWeeklyHistory(idToken) {
+      const cutoff = cutoffDateStr(7);
+      const res = await fetch(
+        `${BASE_URL}/weekly_history.json?auth=${encodeURIComponent(idToken)}`,
+        { cache: "no-store" }
+      );
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data) return;
+
+      const oldDates = Object.keys(data).filter((dt) => dt < cutoff);
+      await Promise.all(
+        oldDates.map((dt) =>
+          fetch(`${BASE_URL}/weekly_history/${encodeURIComponent(dt)}.json?auth=${encodeURIComponent(idToken)}`, {
+            method: "DELETE"
+          })
+        )
+      );
     }
 
     onAuthStateChanged(auth, async (user) => {
@@ -148,7 +575,9 @@
 
       if (loggedIn) {
         activeUser.textContent = `Logged in: ${user.email}`;
+        if (!dateEl.value) dateEl.value = new Date().toISOString().slice(0, 10);
         await loadExistingTask();
+        await loadAdminHistory(user);
       }
     });
 
@@ -174,13 +603,16 @@
       await signOut(auth);
     });
 
-    document.getElementById("saveBtn").addEventListener("click", async () => {
+    saveBtn.addEventListener("click", async () => {
       clearStatus();
       const title = titleEl.value.trim();
       const date = dateEl.value;
       const url1 = url1El.value.trim();
       const url2 = url2El.value.trim();
       const url3 = url3El.value.trim();
+      const note1 = note1El.value.trim();
+      const note2 = note2El.value.trim();
+      const note3 = note3El.value.trim();
 
       if (!title || !date || !isValidHttpsUrl(url1)) {
         errEl.textContent = "Title, Date आणि किमान Link 1 (https://) भरा.";
@@ -191,48 +623,59 @@
         return;
       }
 
-      const btn = document.getElementById("saveBtn");
-      btn.disabled = true;
-      btn.textContent = "Saving...";
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Publishing...";
 
       try {
         const user = auth.currentUser;
         if (!user) throw new Error("आधी Login करा.");
         const idToken = await user.getIdToken(true);
 
-        const payload = {
-          title,
-          date,
-          url1,
-          url2,
-          url3,
-          updatedAt: Date.now()
-        };
+        const updatedAt = Date.now();
+        const entryKey = `t_${updatedAt}`;
+        const timeLabel = formatTime(updatedAt);
+
+        const publicPayload = { title, date, timeLabel, url1, url2, url3, updatedAt };
+        const historyPayload = { ...publicPayload, note1, note2, note3 };
 
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 12000);
 
-        const res = await fetch(`${RTDB_URL}?auth=${encodeURIComponent(idToken)}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-          cache: "no-store",
-          signal: controller.signal
-        });
+        const putJson = (path, bodyObj) =>
+          fetch(`${BASE_URL}/${path}.json?auth=${encodeURIComponent(idToken)}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(bodyObj),
+            cache: "no-store",
+            signal: controller.signal
+          });
+
+        const encDate = encodeURIComponent(date);
+        const encKey = encodeURIComponent(entryKey);
+
+        const [rCurrent, rHist, rWeekly] = await Promise.all([
+          putJson("current", publicPayload),
+          putJson(`history/${encDate}/${encKey}`, historyPayload),
+          putJson(`weekly_history/${encDate}/${encKey}`, publicPayload)
+        ]);
         clearTimeout(timer);
 
-        if (!res.ok) {
-          const errJson = await res.json().catch(() => ({}));
-          throw new Error(errJson?.error || `HTTP ${res.status}`);
+        for (const r of [rCurrent, rHist, rWeekly]) {
+          if (!r.ok) {
+            const errJson = await r.json().catch(() => ({}));
+            throw new Error(errJson?.error || `HTTP ${r.status}`);
+          }
         }
 
-        msgEl.textContent = "आजचा टास्क सेव्ह झाला!";
+        await pruneOldWeeklyHistory(idToken);
+        await loadAdminHistory(user);
+        msgEl.textContent = `${date} (${timeLabel}) ला टास्क पब्लिश झाला!`;
       } catch (e) {
         errEl.textContent =
           e?.name === "AbortError" ? "Save timed out." : (e?.message || "Save करता आला नाही.");
       } finally {
-        btn.disabled = false;
-        btn.textContent = "Save Daily Task";
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Publish Task (Timestamp)";
       }
     });
   </script>
