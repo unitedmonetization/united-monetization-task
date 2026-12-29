@@ -3,98 +3,273 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>United Monetization DTH - Daily Task</title>
+  <title>United Monetization - Daily Task Website</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0f172a" />
   <style>
     body {
       font-family: system-ui, -apple-system, sans-serif;
       margin: 0;
-      background: #f8fafc;
-      color: #0f172a;
+      padding: 16px;
+      min-height: 100vh;
+      box-sizing: border-box;
+      background: linear-gradient(rgba(8, 15, 32, 0.42), rgba(8, 15, 32, 0.62)), url("./bg.jpg") center / cover no-repeat fixed;
+      color: #f8fafc;
     }
     .box {
       max-width: 460px;
-      margin: 32px auto;
-      background: #fff;
+      margin: 20px auto;
+      background: linear-gradient(160deg, rgba(12, 23, 48, 0.92) 0%, rgba(18, 34, 68, 0.95) 100%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       padding: 24px;
-      border-radius: 14px;
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+      border-radius: 18px;
+      border: 1px solid rgba(212, 175, 55, 0.65);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(212, 175, 55, 0.18);
     }
-    h2 { margin-top: 0; font-size: 21px; }
-    .meta { font-size: 13px; color: #475569; margin: 6px 0 16px; }
+    .brand-header {
+      text-align: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+    }
+    .brand-logo {
+      width: 60px;
+      height: 60px;
+      object-fit: contain;
+      border-radius: 50%;
+      margin: 0 auto 8px;
+      display: block;
+      border: 2px solid rgba(212, 175, 55, 0.85);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+    .brand-title { margin: 0; font-size: 22px; font-weight: 800; color: #f8fafc; letter-spacing: 0.2px; }
+    .brand-subtitle { margin: 4px 0 0; font-size: 13px; font-weight: 600; color: #e2c76b; }
+    h2, h3 { margin-top: 0; color: #f8fafc; }
+    h2 { font-size: 20px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-top: 10px; color: #e2e8f0; }
+    input {
+      width: 100%;
+      padding: 11px;
+      margin: 6px 0 8px;
+      box-sizing: border-box;
+      border-radius: 10px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      font-size: 15px;
+      background: rgba(8, 15, 32, 0.78);
+      color: #f8fafc;
+    }
+    .meta { font-size: 13px; color: #cbd5e1; margin: 6px 0 14px; }
     a.btn, button.btn {
       display: block;
       width: 100%;
       text-align: center;
       text-decoration: none;
       padding: 12px;
-      border: 0;
-      border-radius: 8px;
-      background: #0f172a;
-      color: #fff;
-      font-size: 16px;
-      font-weight: 600;
+      border-radius: 12px;
+      border: 1px solid rgba(212, 175, 55, 0.8);
+      background: linear-gradient(135deg, #1d3557 0%, #0f172a 100%);
+      color: #fef9e7;
+      font-size: 15px;
+      font-weight: 700;
       margin-top: 10px;
       box-sizing: border-box;
       cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
     }
-    button.secondary { background: #e2e8f0; color: #0f172a; margin-top: 14px; }
-    .err { color: #b91c1c; font-size: 13px; margin-top: 12px; font-weight: 600; word-break: break-word; }
-    .hint { font-size: 12px; color: #64748b; margin-top: 16px; line-height: 1.5; }
-    .weekly-box { margin-top: 22px; border-top: 1px solid #e2e8f0; padding-top: 14px; }
-    .week-item {
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
+    button.secondary {
+      background: rgba(30, 41, 59, 0.9);
+      color: #f8fafc;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      box-shadow: none;
+    }
+    button.link-btn {
+      background: transparent;
+      color: #e2c76b;
+      text-decoration: underline;
+      padding: 6px;
+      font-size: 13px;
+      margin-top: 4px;
+      border: 0;
+      box-shadow: none;
+    }
+    .row-btns { display: flex; gap: 8px; margin-top: 10px; }
+    .row-btns button { margin-top: 0; font-size: 14px; padding: 10px; }
+    .hidden { display: none; }
+    .msg { color: #4ade80; font-size: 13px; margin-top: 10px; font-weight: 600; }
+    .err { color: #fca5a5; font-size: 13px; margin-top: 10px; font-weight: 600; word-break: break-word; }
+    .warn {
+      background: rgba(146, 64, 14, 0.35);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.7);
       padding: 10px 12px;
-      margin-bottom: 10px;
-      background: #f8fafc;
+      border-radius: 10px;
+      font-size: 13px;
+      margin: 10px 0;
     }
-    .week-date { font-weight: 700; font-size: 14px; }
-    .week-title { font-size: 13px; color: #334155; margin: 4px 0 8px; }
+    .weekly-box {
+      margin-top: 22px;
+      border-top: 1px solid rgba(212, 175, 55, 0.35);
+      padding-top: 14px;
+    }
+    .week-item {
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: rgba(10, 20, 42, 0.78);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+    .week-date { font-weight: 700; font-size: 14px; color: #f8fafc; }
+    .week-title { font-size: 13px; color: #cbd5e1; margin: 4px 0 8px; }
     .week-links a {
       display: inline-block;
       margin: 0 8px 6px 0;
-      padding: 6px 10px;
-      border-radius: 6px;
-      background: #0f172a;
-      color: #fff;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(212, 175, 55, 0.75);
+      background: linear-gradient(135deg, #1d3557 0%, #0f172a 100%);
+      color: #fef9e7;
       text-decoration: none;
       font-size: 13px;
+      font-weight: 600;
+    }
+    .opened-btn,
+    .week-links a.opened-link {
+      border-color: rgba(74, 222, 128, 0.85) !important;
+      background: linear-gradient(135deg, #14532d 0%, #0f172a 100%) !important;
+    }
+    .status-tag {
+      display: inline-block;
+      margin-left: 8px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(74, 222, 128, 0.2);
+      color: #86efac;
+      border: 1px solid rgba(74, 222, 128, 0.55);
+    }
+    .install-tip {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px dashed rgba(212, 175, 55, 0.45);
+      background: rgba(8, 15, 32, 0.65);
+      color: #cbd5e1;
+      font-size: 12px;
+      line-height: 1.55;
     }
   </style>
 </head>
 <body>
   <div class="box">
-    <h2 id="taskTitle">आजचा टास्क लोड होत आहे...</h2>
-    <div id="taskDate" class="meta"></div>
-
-    <a id="openBtn1" class="btn" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">Open Link 1</a>
-    <a id="openBtn2" class="btn" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">Open Link 2</a>
-    <a id="openBtn3" class="btn" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">Open Link 3</a>
-
-    <button id="refreshBtn" class="btn secondary" type="button">Refresh Task</button>
-    <div id="err" class="err"></div>
-
-    <div class="weekly-box">
-      <h3>गेल्या ७ दिवसांचे टास्क</h3>
-      <div id="weeklyList" class="meta">लोड होत आहे...</div>
+    <div class="brand-header">
+      <img src="./logo.png" alt="United Monetization Logo" class="brand-logo" />
+      <h1 class="brand-title">United Monetization</h1>
+      <div class="brand-subtitle">Daily Task Website</div>
     </div>
 
-    <p class="hint">
+    <!-- Auth Box -->
+    <div id="authBox">
+      <h2 id="authTitle">User Login</h2>
+      <div class="meta">टास्क पाहण्यासाठी आणि क्लिक काउंट नोंदवण्यासाठी लॉगिन करा.</div>
+
+      <label for="authEmail">Email</label>
+      <input type="email" id="authEmail" placeholder="you@example.com" />
+
+      <label for="authPass">Password</label>
+      <input type="password" id="authPass" placeholder="Password (min 6 chars)" />
+
+      <button id="loginBtn" class="btn" type="button">Login</button>
+      <button id="signupBtn" class="btn secondary" type="button">Create Account (Sign Up)</button>
+      <button id="forgotBtn" class="btn link-btn" type="button">Forgot Password? (Reset Link पाठवा)</button>
+
+      <div id="authMsg" class="msg"></div>
+      <div id="authErr" class="err"></div>
+    </div>
+
+    <!-- Task Box -->
+    <div id="taskBox" class="hidden">
+      <div id="userBar" class="meta"></div>
+
+      <div id="verifyBanner" class="warn hidden">
+        तुमचा ईमेल अजून verify झालेला नाही. Inbox (किंवा Spam) तपासा.
+        <div class="row-btns">
+          <button id="resendVerifyBtn" class="btn secondary" type="button">Verification Link पुन्हा पाठवा</button>
+          <button id="recheckVerifyBtn" class="btn" type="button">Verify झाले (Refresh)</button>
+        </div>
+      </div>
+
+      <h2 id="taskTitle">आजचा टास्क लोड होत आहे...</h2>
+      <div id="taskDate" class="meta"></div>
+
+      <a id="openBtn1" class="btn" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">Open Link 1</a>
+      <a id="openBtn2" class="btn" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">Open Link 2</a>
+      <a id="openBtn3" class="btn" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">Open Link 3</a>
+
+      <div class="row-btns">
+        <button id="refreshBtn" class="btn secondary" type="button">Refresh Task</button>
+        <button id="logoutBtn" class="btn secondary" type="button">Logout</button>
+      </div>
+
+      <div id="msg" class="msg"></div>
+      <div id="err" class="err"></div>
+
+      <div class="weekly-box">
+        <h3>गेल्या ७ दिवसांचे टास्क</h3>
+        <div id="weeklyList" class="meta">लोड होत आहे...</div>
+      </div>
+    </div>
+
+    <div class="install-tip">
       iPhone (Safari): <strong>Share → Add to Home Screen</strong><br />
       Android (Chrome): <strong>⋮ → Install app / Add to Home screen</strong>
-    </p>
+    </div>
   </div>
 
   <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      sendEmailVerification,
+      sendPasswordResetEmail,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyANLFfpXL-xKZA1IgpyMM7GcyBZ2RDYQXg",
+      authDomain: "united-monetization-dth.firebaseapp.com",
+      projectId: "united-monetization-dth",
+      storageBucket: "united-monetization-dth.firebasestorage.app",
+      messagingSenderId: "816839609735",
+      appId: "1:816839609735:web:10d70b56f5bde20b779722",
+      measurementId: "G-RWMQZJX6XF"
+    };
+
     const BASE_URL =
       "https://united-monetization-dth-default-rtdb.asia-southeast1.firebasedatabase.app/daily_links";
-    const CACHE_KEY = "um_dth_daily_task_cache_v3";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
+
+    const authBox = document.getElementById("authBox");
+    const taskBox = document.getElementById("taskBox");
+    const authEmailEl = document.getElementById("authEmail");
+    const authPassEl = document.getElementById("authPass");
+    const authMsgEl = document.getElementById("authMsg");
+    const authErrEl = document.getElementById("authErr");
+    const userBar = document.getElementById("userBar");
+    const verifyBanner = document.getElementById("verifyBanner");
 
     const titleEl = document.getElementById("taskTitle");
     const dateEl = document.getElementById("taskDate");
@@ -103,8 +278,14 @@
       document.getElementById("openBtn2"),
       document.getElementById("openBtn3")
     ];
+    const msgEl = document.getElementById("msg");
     const errEl = document.getElementById("err");
     const weeklyListEl = document.getElementById("weeklyList");
+
+    const BLOCKED_MSG = "तुमचे खाते तात्पुरते ब्लॉक केले आहे. अ‍ॅडमिनशी संपर्क साधा.";
+
+    let latestCurData = null;
+    let latestWeekData = null;
 
     function isValidHttpsUrl(raw) {
       try {
@@ -115,6 +296,17 @@
       }
     }
 
+    function formatDateLabel(dateStr) {
+      if (!dateStr) return "";
+      const [y, m, d] = String(dateStr).split("-").map(Number);
+      if (!y || !m || !d) return dateStr;
+      return new Date(y, m - 1, d).toLocaleDateString("mr-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+      });
+    }
+
     function cutoffDateStr(daysAgo = 7) {
       const d = new Date();
       d.setDate(d.getDate() - daysAgo);
@@ -123,33 +315,166 @@
 
     function formatTime(ts) {
       if (!ts) return "";
-      return new Date(ts).toLocaleTimeString("mr-IN", {
-        hour: "2-digit",
-        minute: "2-digit"
-      });
-    }
-
-    function setBtn(btn, rawUrl) {
-      if (isValidHttpsUrl(rawUrl)) {
-        btn.href = rawUrl.trim();
-        btn.style.display = "block";
-      } else {
-        btn.style.display = "none";
-      }
+      return new Date(ts).toLocaleTimeString("mr-IN", { hour: "2-digit", minute: "2-digit" });
     }
 
     function normalizeDayMap(rawVal) {
       if (!rawVal || typeof rawVal !== "object") return [];
       const entries = [];
-      if (rawVal.title || rawVal.url1 || rawVal.url2 || rawVal.url3) {
-        entries.push(["legacy", rawVal]);
-      }
+      if (rawVal.title || rawVal.url1 || rawVal.url2 || rawVal.url3) entries.push(["legacy", rawVal]);
       for (const [k, v] of Object.entries(rawVal)) {
-        if (v && typeof v === "object" && (v.title || v.url1 || v.url2 || v.url3)) {
-          entries.push([k, v]);
-        }
+        if (v && typeof v === "object" && (v.title || v.url1 || v.url2 || v.url3)) entries.push([k, v]);
       }
       return entries;
+    }
+
+    // UID-आधारित Opened स्टेटस (localStorage)
+    function openedKey(uid, dateStr, entryKey, linkKey) {
+      return `um_opened_${uid}_${dateStr}_${entryKey || "current"}_${linkKey}`;
+    }
+
+    function isOpenedByUid(dateStr, entryKey, linkKey) {
+      const uid = auth.currentUser?.uid;
+      if (!uid || !dateStr) return false;
+      try {
+        return localStorage.getItem(openedKey(uid, dateStr, entryKey, linkKey)) === "1";
+      } catch {
+        return false;
+      }
+    }
+
+    function markOpenedByUid(dateStr, entryKey, linkKey) {
+      const uid = auth.currentUser?.uid;
+      if (!uid || !dateStr) return;
+      try {
+        localStorage.setItem(openedKey(uid, dateStr, entryKey, linkKey), "1");
+      } catch {}
+    }
+
+    function setBtnOpenedVisual(btn, baseLabel, opened) {
+      btn.classList.toggle("opened-btn", opened);
+      btn.innerHTML = opened ? `${baseLabel} <span class="status-tag">✓ Opened</span>` : baseLabel;
+    }
+
+    async function syncOpenedFromFirebaseClicks(idToken, uid, weekData) {
+      if (!idToken || !uid || !weekData || typeof weekData !== "object") return;
+      const cutoff = cutoffDateStr(7);
+      const dates = Object.keys(weekData).filter((dt) => dt >= cutoff);
+      if (!dates.length) return;
+
+      await Promise.all(
+        dates.map(async (dt) => {
+          try {
+            const res = await fetch(
+              `${BASE_URL}/clicks/${encodeURIComponent(dt)}.json?auth=${encodeURIComponent(idToken)}`,
+              { cache: "no-store" }
+            );
+            if (!res.ok) return;
+            const dayClicks = await res.json();
+            if (!dayClicks || typeof dayClicks !== "object") return;
+
+            for (const [entryKey, entryObj] of Object.entries(dayClicks)) {
+              if (!entryObj || typeof entryObj !== "object") continue;
+              for (const [linkKey, usersMap] of Object.entries(entryObj)) {
+                if (usersMap && Number(usersMap[uid]) > 0) {
+                  markOpenedByUid(dt, entryKey, linkKey);
+                }
+              }
+            }
+          } catch {}
+        })
+      );
+    }
+
+    function applyBlockedState() {
+      latestCurData = null;
+      latestWeekData = null;
+      renderTask(null);
+      renderWeekly(null);
+      titleEl.textContent = "खाते ब्लॉक केले आहे";
+      errEl.textContent = BLOCKED_MSG;
+    }
+
+    async function recordClick(dateStr, entryKey, linkKey) {
+      const user = auth.currentUser;
+      if (!user || !dateStr) return false;
+
+      await user.reload().catch(() => {});
+      if (!user.emailVerified) {
+        verifyBanner.classList.remove("hidden");
+        errEl.textContent = "लिंक उघडण्यापूर्वी आणि क्लिक मोजण्यासाठी आधी ईमेल verify करा.";
+        return false;
+      }
+
+      try {
+        const idToken = await user.getIdToken(true);
+        const encUid = encodeURIComponent(user.uid);
+        const clickPath = `clicks/${encodeURIComponent(dateStr)}/${encodeURIComponent(entryKey || "current")}/${encodeURIComponent(linkKey)}/${encUid}`;
+        const clickUrl = `${BASE_URL}/${clickPath}.json?auth=${encodeURIComponent(idToken)}`;
+
+        const rGet = await fetch(clickUrl, { cache: "no-store" });
+        if (rGet.status === 401 || rGet.status === 403) {
+          applyBlockedState();
+          return false;
+        }
+        const prev = rGet.ok ? Number(await rGet.json()) || 0 : 0;
+
+        const rPut = await fetch(clickUrl, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(prev + 1),
+          keepalive: true
+        });
+        if (rPut.status === 401 || rPut.status === 403) {
+          applyBlockedState();
+          return false;
+        }
+        if (!rPut.ok) return false;
+
+        const userUrl = `${BASE_URL}/users/${encUid}.json?auth=${encodeURIComponent(idToken)}`;
+        await fetch(userUrl, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: user.email || "",
+            emailVerified: true,
+            lastClickAt: Date.now()
+          }),
+          keepalive: true
+        }).catch(() => {});
+
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function bindOpenBtn(btn, rawUrl, dateStr, entryKey, linkKey, baseLabel) {
+      if (!isValidHttpsUrl(rawUrl)) {
+        btn.style.display = "none";
+        btn.onclick = null;
+        return;
+      }
+
+      const verified = Boolean(auth.currentUser?.emailVerified);
+      const opened = isOpenedByUid(dateStr, entryKey, linkKey);
+      btn.href = rawUrl.trim();
+      btn.style.display = "block";
+      btn.style.opacity = verified ? "1" : "0.55";
+      setBtnOpenedVisual(btn, baseLabel, opened);
+
+      btn.onclick = async (e) => {
+        const user = auth.currentUser;
+        if (!user?.emailVerified) {
+          e.preventDefault();
+          verifyBanner.classList.remove("hidden");
+          errEl.textContent = "लिंक उघडण्यापूर्वी आधी ईमेल verify करा.";
+          return;
+        }
+        markOpenedByUid(dateStr, entryKey, linkKey);
+        setBtnOpenedVisual(btn, baseLabel, true);
+        await recordClick(dateStr, entryKey, linkKey);
+      };
     }
 
     function renderTask(data) {
@@ -160,14 +485,17 @@
         openBtns.forEach((b) => { b.style.display = "none"; });
         return;
       }
+      const dt = data.date || new Date().toISOString().slice(0, 10);
+      const entryKey = data.updatedAt ? `t_${data.updatedAt}` : "legacy";
+
       titleEl.textContent = data.title || "Today's Task";
+      const dtLabel = data.dateLabel || formatDateLabel(data.date);
       const tPart = data.timeLabel || formatTime(data.updatedAt);
-      dateEl.textContent = data.date
-        ? `Date: ${data.date}${tPart ? ` • ${tPart}` : ""}`
-        : "";
-      setBtn(openBtns[0], data.url1);
-      setBtn(openBtns[1], data.url2);
-      setBtn(openBtns[2], data.url3);
+      dateEl.textContent = dtLabel ? `Date: ${dtLabel}${tPart ? ` • ${tPart}` : ""}` : "";
+
+      bindOpenBtn(openBtns[0], data.url1, dt, entryKey, "link1", "Open Link 1");
+      bindOpenBtn(openBtns[1], data.url2, dt, entryKey, "link2", "Open Link 2");
+      bindOpenBtn(openBtns[2], data.url3, dt, entryKey, "link3", "Open Link 3");
     }
 
     function renderWeekly(data) {
@@ -183,72 +511,174 @@
           entries.push({ dt, entryKey, item: item || {} });
         }
       }
-
-      entries.sort(
-        (a, b) => (b.item.updatedAt || 0) - (a.item.updatedAt || 0) || b.dt.localeCompare(a.dt)
-      );
+      entries.sort((a, b) => (b.item.updatedAt || 0) - (a.item.updatedAt || 0) || b.dt.localeCompare(a.dt));
 
       if (!entries.length) {
         weeklyListEl.textContent = "गेल्या ७ दिवसांचा डेटा उपलब्ध नाही.";
         return;
       }
 
+      const verified = Boolean(auth.currentUser?.emailVerified);
       weeklyListEl.innerHTML = "";
       for (const { dt, entryKey, item } of entries) {
+        const dtLabel = item.dateLabel || formatDateLabel(item.date || dt);
         const tLabel = item.timeLabel || formatTime(item.updatedAt) || entryKey;
         const div = document.createElement("div");
         div.className = "week-item";
         div.innerHTML = `
-          <div class="week-date">${dt} • ${tLabel}</div>
+          <div class="week-date">${dtLabel} • ${tLabel}</div>
           <div class="week-title">${item.title || ""}</div>
-          <div class="week-links">
-            ${isValidHttpsUrl(item.url1) ? `<a href="${item.url1}" target="_blank" rel="noopener">Link 1</a>` : ""}
-            ${isValidHttpsUrl(item.url2) ? `<a href="${item.url2}" target="_blank" rel="noopener">Link 2</a>` : ""}
-            ${isValidHttpsUrl(item.url3) ? `<a href="${item.url3}" target="_blank" rel="noopener">Link 3</a>` : ""}
-          </div>
+          <div class="week-links"></div>
         `;
+        const linksWrap = div.querySelector(".week-links");
+        [["link1", item.url1, "Link 1"], ["link2", item.url2, "Link 2"], ["link3", item.url3, "Link 3"]].forEach(([lk, u, label]) => {
+          if (!isValidHttpsUrl(u)) return;
+          const opened = isOpenedByUid(dt, entryKey, lk);
+          const a = document.createElement("a");
+          a.href = u.trim();
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.className = opened ? "opened-link" : "";
+          a.textContent = opened ? `✓ ${label}` : label;
+          a.style.opacity = verified ? "1" : "0.55";
+          a.onclick = async (e) => {
+            const user = auth.currentUser;
+            if (!user?.emailVerified) {
+              e.preventDefault();
+              verifyBanner.classList.remove("hidden");
+              errEl.textContent = "लिंक उघडण्यापूर्वी आधी ईमेल verify करा.";
+              return;
+            }
+            markOpenedByUid(dt, entryKey, lk);
+            a.classList.add("opened-link");
+            a.textContent = `✓ ${label}`;
+            await recordClick(dt, entryKey, lk);
+          };
+          linksWrap.appendChild(a);
+        });
         weeklyListEl.appendChild(div);
       }
     }
 
     async function loadTask() {
       errEl.textContent = "";
-      try {
-        const [rCur, rWeek] = await Promise.all([
-          fetch(`${BASE_URL}/current.json`, { cache: "no-store" }),
-          fetch(`${BASE_URL}/weekly_history.json`, { cache: "no-store" })
-        ]);
-        if (!rCur.ok) throw new Error(`HTTP ${rCur.status}`);
-        const curData = await rCur.json();
-        const weekData = rWeek.ok ? await rWeek.json() : null;
+      const user = auth.currentUser;
+      if (!user) {
+        latestCurData = null;
+        latestWeekData = null;
+        renderTask(null);
+        renderWeekly(null);
+        return;
+      }
 
-        localStorage.setItem(CACHE_KEY, JSON.stringify({ curData, weekData }));
-        renderTask(curData);
-        renderWeekly(weekData);
+      try {
+        const idToken = await user.getIdToken();
+        const q = `?auth=${encodeURIComponent(idToken)}`;
+        const [rCur, rWeek] = await Promise.all([
+          fetch(`${BASE_URL}/current.json${q}`, { cache: "no-store" }),
+          fetch(`${BASE_URL}/weekly_history.json${q}`, { cache: "no-store" })
+        ]);
+
+        if (rCur.status === 401 || rCur.status === 403 || rWeek.status === 401 || rWeek.status === 403) {
+          applyBlockedState();
+          return;
+        }
+        if (!rCur.ok) throw new Error(`HTTP ${rCur.status}`);
+
+        latestCurData = await rCur.json();
+        latestWeekData = rWeek.ok ? await rWeek.json() : null;
+
+        await syncOpenedFromFirebaseClicks(idToken, user.uid, latestWeekData);
+
+        renderTask(latestCurData);
+        renderWeekly(latestWeekData);
       } catch (e) {
-        try {
-          const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
-          if (cached?.curData) {
-            renderTask(cached.curData);
-            renderWeekly(cached.weekData || null);
-            errEl.textContent = "ऑफलाइन कॅशमधील टास्क दिसत आहे.";
-            return;
-          }
-        } catch {}
         errEl.textContent = e?.message || "Task load करता आला नाही.";
       }
     }
 
-    try {
-      const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
-      if (cached?.curData) {
-        renderTask(cached.curData);
-        renderWeekly(cached.weekData || null);
-      }
-    } catch {}
+    onAuthStateChanged(auth, async (user) => {
+      authMsgEl.textContent = "";
+      authErrEl.textContent = "";
+      msgEl.textContent = "";
+      errEl.textContent = "";
 
+      const loggedIn = Boolean(user);
+      authBox.classList.toggle("hidden", loggedIn);
+      taskBox.classList.toggle("hidden", !loggedIn);
+
+      if (!loggedIn) {
+        latestCurData = null;
+        latestWeekData = null;
+        renderTask(null);
+        renderWeekly(null);
+        return;
+      }
+
+      userBar.textContent = `Logged in: ${user.email}`;
+      verifyBanner.classList.toggle("hidden", user.emailVerified);
+      await loadTask();
+    });
+
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      authMsgEl.textContent = "";
+      authErrEl.textContent = "";
+      try {
+        await signInWithEmailAndPassword(auth, authEmailEl.value.trim(), authPassEl.value);
+      } catch (e) {
+        authErrEl.textContent = e?.message || "Login अयशस्वी.";
+      }
+    });
+
+    document.getElementById("signupBtn").addEventListener("click", async () => {
+      authMsgEl.textContent = "";
+      authErrEl.textContent = "";
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, authEmailEl.value.trim(), authPassEl.value);
+        await sendEmailVerification(cred.user);
+        authMsgEl.textContent = "अकाउंट तयार झाले! Verification ईमेल पाठवला आहे.";
+      } catch (e) {
+        authErrEl.textContent = e?.message || "Sign up अयशस्वी.";
+      }
+    });
+
+    document.getElementById("forgotBtn").addEventListener("click", async () => {
+      authMsgEl.textContent = "";
+      authErrEl.textContent = "";
+      const email = authEmailEl.value.trim();
+      if (!email) {
+        authErrEl.textContent = "आधी ईमेल भरा.";
+        return;
+      }
+      try {
+        await sendPasswordResetEmail(auth, email);
+        authMsgEl.textContent = "Password reset लिंक ईमेलवर पाठवली आहे.";
+      } catch (e) {
+        authErrEl.textContent = e?.message || "Reset लिंक पाठवता आली नाही.";
+      }
+    });
+
+    document.getElementById("resendVerifyBtn").addEventListener("click", async () => {
+      if (!auth.currentUser) return;
+      try {
+        await sendEmailVerification(auth.currentUser);
+        msgEl.textContent = "Verification ईमेल पुन्हा पाठवला आहे.";
+      } catch (e) {
+        errEl.textContent = e?.message || "ईमेल पाठवता आला नाही.";
+      }
+    });
+
+    document.getElementById("recheckVerifyBtn").addEventListener("click", async () => {
+      if (!auth.currentUser) return;
+      await auth.currentUser.reload();
+      verifyBanner.classList.toggle("hidden", auth.currentUser.emailVerified);
+      msgEl.textContent = auth.currentUser.emailVerified ? "ईमेल verify झाला!" : "अजून verify झालेला नाही.";
+      renderTask(latestCurData);
+      renderWeekly(latestWeekData);
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => signOut(auth));
     document.getElementById("refreshBtn").addEventListener("click", loadTask);
-    loadTask();
   </script>
 </body>
 </html>
