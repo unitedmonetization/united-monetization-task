@@ -65,7 +65,7 @@
       background: rgba(10, 20, 42, 0.75);
     }
     .link-group label { margin-top: 0; }
-    .link-group input { margin-bottom: 6px; background: rgba(8, 15, 32, 0.85); }
+    .link-group input { margin-bottom: 0; background: rgba(8, 15, 32, 0.85); }
     button {
       background: linear-gradient(135deg, #1d3557 0%, #0f172a 100%);
       color: #fef9e7;
@@ -89,7 +89,6 @@
     .blocked-badge { background: #fee2e2; color: #991b1b; font-size: 11px; padding: 1px 6px; border-radius: 5px; margin-left: 5px; font-weight: 600; }
     .section-box { margin-top: 20px; border-top: 1px solid rgba(212, 175, 55, 0.35); padding-top: 14px; }
 
-    /* Tabs */
     .tab-bar { display: flex; gap: 8px; margin-bottom: 10px; }
     .tab-btn {
       flex: 1;
@@ -125,7 +124,7 @@
     .user-row {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: flex-start;
       gap: 8px;
       padding: 8px 0;
       border-top: 1px solid rgba(148, 163, 184, 0.2);
@@ -134,6 +133,10 @@
     .user-row:first-child { border-top: 0; padding-top: 0; }
     .user-email { font-weight: 700; color: #f8fafc; font-size: 12px; }
     .user-sub { color: #cbd5e1; font-size: 11px; margin-top: 2px; }
+    .user-click-details { margin: 4px 0 0; font-size: 11px; color: #cbd5e1; }
+    .user-click-details summary { cursor: pointer; font-weight: 600; color: #e2c76b; display: inline-block; }
+    .user-click-list { margin: 4px 0 0 14px; padding: 0; color: #e2e8f0; }
+    .user-click-list li { margin: 4px 0; line-height: 1.4; }
     .unique-pill {
       display: inline-block;
       background: rgba(212, 175, 55, 0.18);
@@ -160,11 +163,10 @@
     .hist-title { font-size: 13px; color: #cbd5e1; margin: 3px 0 6px; }
     .hist-row { font-size: 12px; color: #f1f5f9; margin: 6px 0; word-break: break-all; }
     .hist-row a { color: #e2c76b; }
-    .hist-note { color: #cbd5e1; font-style: italic; margin-left: 4px; }
     .link-details { margin: 2px 0 6px 6px; font-size: 12px; color: #cbd5e1; }
     .link-details summary { cursor: pointer; font-weight: 600; color: #e2c76b; display: inline-block; }
     .link-details-list { margin: 4px 0 0 14px; padding: 0; color: #f8fafc; }
-    .link-details-list li { margin: 4px 0; word-break: break-all; }
+    .link-details-list li { margin: 6px 0; word-break: break-all; }
     .inline-edit-box {
       margin-top: 10px;
       padding: 10px;
@@ -207,19 +209,16 @@
       <div class="link-group">
         <label for="url1">Link 1 (https:// only)</label>
         <input type="url" id="url1" placeholder="https://example.com/1" />
-        <input type="text" id="note1" placeholder="Link 1 Text / Note (Admin History only)" />
       </div>
 
       <div class="link-group">
         <label for="url2">Link 2 (https:// only)</label>
         <input type="url" id="url2" placeholder="https://example.com/2" />
-        <input type="text" id="note2" placeholder="Link 2 Text / Note (Admin History only)" />
       </div>
 
       <div class="link-group">
         <label for="url3">Link 3 (https:// only)</label>
         <input type="url" id="url3" placeholder="https://example.com/3" />
-        <input type="text" id="note3" placeholder="Link 3 Text / Note (Admin History only)" />
       </div>
 
       <button id="saveBtn" type="button">Publish Task (Timestamp)</button>
@@ -299,12 +298,10 @@
     const url1El = document.getElementById("url1");
     const url2El = document.getElementById("url2");
     const url3El = document.getElementById("url3");
-    const note1El = document.getElementById("note1");
-    const note2El = document.getElementById("note2");
-    const note3El = document.getElementById("note3");
 
     let latestHistData = null;
     let latestClicksData = null;
+    let latestClickLogsData = {};
     let latestUsersData = null;
     let latestBlockedData = {};
     let activeUserTab = "blocked";
@@ -335,6 +332,14 @@
 
     function todayLocalIsoDate() {
       const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatLocalIsoDate(ts) {
+      const d = new Date(ts);
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, "0");
       const day = String(d.getDate()).padStart(2, "0");
@@ -373,6 +378,28 @@
       return entries;
     }
 
+    function buildTaskMetaMap(histData) {
+      const metaMap = {};
+      if (!histData || typeof histData !== "object") return metaMap;
+
+      for (const [dt, dayObj] of Object.entries(histData)) {
+        for (const [entryKey, item] of normalizeDayMap(dayObj)) {
+          const updatedAt = Number(item?.updatedAt) || 0;
+          const taskDate = item?.date || dt;
+          const taskDateLabel = item?.dateLabel || formatDateLabel(taskDate);
+          const taskTimeLabel = item?.timeLabel || (updatedAt ? formatTime(updatedAt) : "");
+          metaMap[`${dt}::${entryKey}`] = {
+            title: item?.title || "",
+            taskDate,
+            taskDateLabel,
+            taskTimeLabel,
+            updatedAt
+          };
+        }
+      }
+      return metaMap;
+    }
+
     function computeClicksByUser(clicksData) {
       const statsMap = {};
       if (!clicksData || typeof clicksData !== "object") return statsMap;
@@ -395,6 +422,41 @@
         }
       }
       return statsMap;
+    }
+
+    function collectAllUserLogsByUid(clickLogsData) {
+      const logsByUid = {};
+      if (!clickLogsData || typeof clickLogsData !== "object") return logsByUid;
+
+      for (const [dt, dayObj] of Object.entries(clickLogsData)) {
+        if (!dayObj || typeof dayObj !== "object") continue;
+        for (const [entryKey, entryObj] of Object.entries(dayObj)) {
+          if (!entryObj || typeof entryObj !== "object") continue;
+          for (const [linkKey, usersMap] of Object.entries(entryObj)) {
+            if (!usersMap || typeof usersMap !== "object") continue;
+            for (const [uid, pushMap] of Object.entries(usersMap)) {
+              if (!pushMap || typeof pushMap !== "object") continue;
+              if (!logsByUid[uid]) logsByUid[uid] = [];
+              for (const logItem of Object.values(pushMap)) {
+                const ts = Number(logItem?.clickedAt) || 0;
+                if (ts > 0) {
+                  logsByUid[uid].push({
+                    clickedAt: ts,
+                    date: dt,
+                    entryKey,
+                    linkKey
+                  });
+                }
+              }
+            }
+          }
+        }
+      }
+
+      for (const uid of Object.keys(logsByUid)) {
+        logsByUid[uid].sort((a, b) => b.clickedAt - a.clickedAt);
+      }
+      return logsByUid;
     }
 
     function collectAllUserRecords(usersData, blockedData, clicksData) {
@@ -432,7 +494,47 @@
       allUsersTabPanel.classList.toggle("hidden", isBlockedTab);
     }
 
-    function renderUsersDropdownPanel({ container, records, summaryText, emptyText, isOpen, onToggle }) {
+    function buildUserClickHistoryDetails(uid, logsByUid, taskMetaMap) {
+      const logs = logsByUid?.[uid] || [];
+      const details = document.createElement("details");
+      details.className = "user-click-details";
+
+      const summary = document.createElement("summary");
+      summary.textContent = logs.length ? `Click Details (${logs.length})` : "Click Details";
+      details.appendChild(summary);
+
+      if (!logs.length) {
+        const emptyDiv = document.createElement("div");
+        emptyDiv.className = "user-click-list";
+        emptyDiv.textContent = "तपशीलवार क्लिक हिस्ट्री उपलब्ध नाही.";
+        details.appendChild(emptyDiv);
+        return details;
+      }
+
+      const ul = document.createElement("ul");
+      ul.className = "user-click-list";
+
+      for (const item of logs) {
+        const li = document.createElement("li");
+        const clickedDateStr = formatLocalIsoDate(item.clickedAt);
+        const dtLabel = formatDateLabel(clickedDateStr);
+        const tLabel = formatTime(item.clickedAt);
+        const linkLabel = item.linkKey ? item.linkKey.replace("link", "Link ") : "Link";
+
+        const meta = taskMetaMap?.[`${item.date}::${item.entryKey}`];
+        const taskDateText = meta?.taskDateLabel || (item.date ? formatDateLabel(item.date) : "");
+        const taskTimeText = meta?.taskTimeLabel ? ` • ${meta.taskTimeLabel}` : "";
+        const taskInfo = taskDateText ? ` (Task: ${taskDateText}${taskTimeText})` : "";
+
+        li.textContent = `${dtLabel} • ${tLabel} — ${linkLabel}${taskInfo}`;
+        ul.appendChild(li);
+      }
+
+      details.appendChild(ul);
+      return details;
+    }
+
+    function renderUsersDropdownPanel({ container, records, summaryText, emptyText, isOpen, onToggle, logsByUid, taskMetaMap }) {
       container.innerHTML = "";
 
       const details = document.createElement("details");
@@ -471,6 +573,7 @@
           <div class="user-email">${escapeHtml(rec.email)}${statusBadge}<span class="unique-pill">${rec.uniqueClicks} unique • ${rec.totalClicks} total</span></div>
           ${lastSeen}
         `;
+        infoDiv.appendChild(buildUserClickHistoryDetails(rec.uid, logsByUid, taskMetaMap));
 
         const blockBtn = document.createElement("button");
         blockBtn.type = "button";
@@ -497,6 +600,8 @@
         latestClicksData || {}
       );
       const blockedRecords = allRecords.filter((r) => r.isBlocked);
+      const logsByUid = collectAllUserLogsByUid(latestClickLogsData || {});
+      const taskMetaMap = buildTaskMetaMap(latestHistData || {});
 
       renderUsersDropdownPanel({
         container: blockedUsersContainer,
@@ -504,7 +609,9 @@
         summaryText: "ब्लॉक युजर्स पाहण्यासाठी क्लिक करा",
         emptyText: "कोणताही युजर ब्लॉक नाही.",
         isOpen: blockedDetailsOpen,
-        onToggle: (open) => { blockedDetailsOpen = open; }
+        onToggle: (open) => { blockedDetailsOpen = open; },
+        logsByUid,
+        taskMetaMap
       });
 
       renderUsersDropdownPanel({
@@ -513,7 +620,9 @@
         summaryText: "सर्व युजर्स पाहण्यासाठी क्लिक करा",
         emptyText: "अजून कोणताही युजर नोंदवलेला नाही.",
         isOpen: allUsersDetailsOpen,
-        onToggle: (open) => { allUsersDetailsOpen = open; }
+        onToggle: (open) => { allUsersDetailsOpen = open; },
+        logsByUid,
+        taskMetaMap
       });
     }
 
@@ -609,8 +718,23 @@
         btn.className = `mini ${isBlocked ? "success" : "danger"}`;
         btn.textContent = isBlocked ? "Unblock" : "Block";
         btn.addEventListener("click", () => toggleBlockUser(auth.currentUser, uid, email, !isBlocked));
-
         li.appendChild(btn);
+
+        const logsMap = latestClickLogsData?.[dt]?.[entryKey]?.[linkKey]?.[uid] || {};
+        const logTimes = Object.values(logsMap)
+          .map((x) => Number(x?.clickedAt) || 0)
+          .filter((ts) => ts > 0)
+          .sort((a, b) => b - a);
+
+        if (logTimes.length) {
+          const timeDiv = document.createElement("div");
+          timeDiv.className = "user-sub";
+          timeDiv.textContent = logTimes
+            .map((ts) => `${formatDateLabel(formatLocalIsoDate(ts))} • ${formatTime(ts)}`)
+            .join(", ");
+          li.appendChild(timeDiv);
+        }
+
         ul.appendChild(li);
       }
 
@@ -642,9 +766,6 @@
       const url1 = inlineForm.url1.value.trim();
       const url2 = inlineForm.url2.value.trim();
       const url3 = inlineForm.url3.value.trim();
-      const note1 = inlineForm.note1.value.trim();
-      const note2 = inlineForm.note2.value.trim();
-      const note3 = inlineForm.note3.value.trim();
 
       if (!title || !date || !isValidHttpsUrl(url1)) {
         inlineErrEl.textContent = "Title, Date आणि किमान Link 1 (https://) भरा.";
@@ -665,7 +786,7 @@
         const dateLabel = formatDateLabel(date);
 
         const publicPayload = { title, date, dateLabel, timeLabel: keptTimeLabel, url1, url2, url3, updatedAt };
-        const historyPayload = { ...publicPayload, note1, note2, note3, edited: true, editedAt: Date.now() };
+        const historyPayload = { ...publicPayload, edited: true, editedAt: Date.now() };
 
         const sendJson = (path, method, bodyObj) =>
           fetch(`${BASE_URL}/${path}.json?auth=${encodeURIComponent(idToken)}`, {
@@ -732,8 +853,7 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               title: null, date: null, dateLabel: null, timeLabel: null,
-              url1: null, url2: null, url3: null,
-              note1: null, note2: null, note3: null, updatedAt: null
+              url1: null, url2: null, url3: null, updatedAt: null
             }),
             cache: "no-store"
           });
@@ -805,12 +925,12 @@
         `;
 
         const linkRows = [
-          ["link1", 1, item.url1, item.note1],
-          ["link2", 2, item.url2, item.note2],
-          ["link3", 3, item.url3, item.note3]
-        ].filter(([, , u, n]) => u || n);
+          ["link1", 1, item.url1],
+          ["link2", 2, item.url2],
+          ["link3", 3, item.url3]
+        ].filter(([, , u]) => u);
 
-        for (const [lk, idx, u, n] of linkRows) {
+        for (const [lk, idx, u] of linkRows) {
           const stat = linkStatsMap[lk] || { totalClicks: 0, uniqueUsers: 0 };
           const rowDiv = document.createElement("div");
           rowDiv.className = "hist-row";
@@ -819,8 +939,7 @@
             ? `<a href="${escapeHtml(u.trim())}" target="_blank" rel="noopener">Link ${idx}</a>`
             : `<span>Link ${idx}</span>`;
           const statHtml = `<span class="meta" style="margin:0 0 0 6px;">(${stat.totalClicks} clicks • ${stat.uniqueUsers} unique)</span>`;
-          const noteHtml = n ? `<span class="hist-note">— ${escapeHtml(n)}</span>` : "";
-          rowDiv.innerHTML = `${linkHtml}${statHtml}${noteHtml}`;
+          rowDiv.innerHTML = `${linkHtml}${statHtml}`;
 
           const detailsNode = buildLinkUserDetails(clicksData, usersData, dt, entryKey, lk);
           if (detailsNode instanceof Node) {
@@ -851,15 +970,12 @@
           <input type="text" data-field="title" value="${escapeHtml(item.title || "")}" />
           <label>Date</label>
           <input type="date" data-field="date" value="${escapeHtml(item.date || dt)}" />
-          <label>Link 1 & Note</label>
+          <label>Link 1</label>
           <input type="url" data-field="url1" value="${escapeHtml(item.url1 || "")}" placeholder="https://..." />
-          <input type="text" data-field="note1" value="${escapeHtml(item.note1 || "")}" placeholder="Admin note 1" />
-          <label>Link 2 & Note</label>
+          <label>Link 2</label>
           <input type="url" data-field="url2" value="${escapeHtml(item.url2 || "")}" placeholder="https://..." />
-          <input type="text" data-field="note2" value="${escapeHtml(item.note2 || "")}" placeholder="Admin note 2" />
-          <label>Link 3 & Note</label>
+          <label>Link 3</label>
           <input type="url" data-field="url3" value="${escapeHtml(item.url3 || "")}" placeholder="https://..." />
-          <input type="text" data-field="note3" value="${escapeHtml(item.note3 || "")}" placeholder="Admin note 3" />
           <div class="inline-err" data-field="err"></div>
         `;
 
@@ -878,10 +994,7 @@
           date: editBox.querySelector('[data-field="date"]'),
           url1: editBox.querySelector('[data-field="url1"]'),
           url2: editBox.querySelector('[data-field="url2"]'),
-          url3: editBox.querySelector('[data-field="url3"]'),
-          note1: editBox.querySelector('[data-field="note1"]'),
-          note2: editBox.querySelector('[data-field="note2"]'),
-          note3: editBox.querySelector('[data-field="note3"]')
+          url3: editBox.querySelector('[data-field="url3"]')
         };
         const inlineErrEl = editBox.querySelector('[data-field="err"]');
 
@@ -910,16 +1023,18 @@
     async function loadAdminHistory(user) {
       let histData = null;
       let clicksData = {};
+      let clickLogsData = {};
       let usersData = {};
       let blockedData = {};
 
       try {
         const idToken = await user.getIdToken();
-        const [resHist, resClicks, resUsers, resBlocked] = await Promise.all([
+        const [resHist, resClicks, resUsers, resBlocked, resLogs] = await Promise.all([
           fetch(`${BASE_URL}/history.json?auth=${encodeURIComponent(idToken)}`, { cache: "no-store" }),
           fetch(`${BASE_URL}/clicks.json?auth=${encodeURIComponent(idToken)}`, { cache: "no-store" }),
           fetch(`${BASE_URL}/users.json?auth=${encodeURIComponent(idToken)}`, { cache: "no-store" }),
-          fetch(`${BASE_URL}/blocked_users.json?auth=${encodeURIComponent(idToken)}`, { cache: "no-store" })
+          fetch(`${BASE_URL}/blocked_users.json?auth=${encodeURIComponent(idToken)}`, { cache: "no-store" }),
+          fetch(`${BASE_URL}/click_logs.json?auth=${encodeURIComponent(idToken)}`, { cache: "no-store" })
         ]);
         if (!resHist.ok) throw new Error(`HTTP ${resHist.status}`);
 
@@ -927,6 +1042,7 @@
         clicksData = resClicks.ok ? await resClicks.json() : {};
         usersData = resUsers.ok ? await resUsers.json() : {};
         blockedData = resBlocked.ok ? (await resBlocked.json()) || {} : {};
+        clickLogsData = resLogs.ok ? (await resLogs.json()) || {} : {};
       } catch (e) {
         historyListEl.textContent = `हिस्ट्री लोड झाली नाही: ${e?.message || ""}`;
         return;
@@ -934,6 +1050,7 @@
 
       latestHistData = histData;
       latestClicksData = clicksData;
+      latestClickLogsData = clickLogsData;
       latestUsersData = usersData;
       latestBlockedData = blockedData;
 
@@ -1006,9 +1123,6 @@
       const url1 = url1El.value.trim();
       const url2 = url2El.value.trim();
       const url3 = url3El.value.trim();
-      const note1 = note1El.value.trim();
-      const note2 = note2El.value.trim();
-      const note3 = note3El.value.trim();
 
       if (!title || !date || !isValidHttpsUrl(url1)) {
         errEl.textContent = "Title, Date आणि किमान Link 1 (https://) भरा.";
@@ -1032,7 +1146,7 @@
         const dateLabel = formatDateLabel(date);
 
         const publicPayload = { title, date, dateLabel, timeLabel, url1, url2, url3, updatedAt };
-        const historyPayload = { ...publicPayload, note1, note2, note3 };
+        const historyPayload = { ...publicPayload };
 
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 12000);
