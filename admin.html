@@ -3,88 +3,189 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>United Monetization DTH - Task Admin</title>
+  <title>United Monetization - Daily Task Website Admin</title>
+  <meta name="theme-color" content="#0f172a" />
   <style>
     body {
       font-family: system-ui, -apple-system, sans-serif;
       max-width: 480px;
-      margin: 28px auto;
-      padding: 16px;
-      background: #f8fafc;
-      color: #0f172a;
+      margin: 0 auto;
+      padding: 20px 16px;
+      min-height: 100vh;
+      box-sizing: border-box;
+      background: linear-gradient(rgba(8, 15, 32, 0.42), rgba(8, 15, 32, 0.62)), url("./bg.jpg") center / cover no-repeat fixed;
+      color: #f8fafc;
     }
     .box {
-      background: #fff;
+      background: linear-gradient(160deg, rgba(12, 23, 48, 0.92) 0%, rgba(18, 34, 68, 0.95) 100%);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       padding: 22px;
-      border-radius: 14px;
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+      border-radius: 18px;
+      border: 1px solid rgba(212, 175, 55, 0.65);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(212, 175, 55, 0.18);
     }
-    label { display: block; font-size: 13px; font-weight: 600; margin-top: 10px; }
+    .brand-header {
+      text-align: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+    }
+    .brand-logo {
+      width: 60px;
+      height: 60px;
+      object-fit: contain;
+      border-radius: 50%;
+      margin: 0 auto 8px;
+      display: block;
+      border: 2px solid rgba(212, 175, 55, 0.85);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+    .brand-title { margin: 0; font-size: 22px; font-weight: 800; color: #f8fafc; letter-spacing: 0.2px; }
+    .brand-subtitle { margin: 4px 0 0; font-size: 13px; font-weight: 600; color: #e2c76b; }
+    h2, h3 { color: #f8fafc; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-top: 10px; color: #e2e8f0; }
     input, button {
       width: 100%;
       padding: 11px;
       margin: 6px 0 8px;
       box-sizing: border-box;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
       font-size: 15px;
       font-family: inherit;
-      background: #fff;
+      background: rgba(8, 15, 32, 0.78);
+      color: #f8fafc;
     }
     .link-group {
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 12px;
       padding: 10px 12px;
       margin-top: 10px;
-      background: #f8fafc;
+      background: rgba(10, 20, 42, 0.75);
     }
     .link-group label { margin-top: 0; }
-    .link-group input { margin-bottom: 6px; background: #fff; }
-    button { background: #0f172a; color: #fff; border: 0; font-weight: 600; cursor: pointer; }
-    button.secondary { background: #475569; }
-    button.danger { background: #b91c1c; }
-    button.success { background: #15803d; }
-    button.small { width: auto; padding: 6px 10px; font-size: 13px; margin: 6px 4px 0 0; display: inline-block; }
+    .link-group input { margin-bottom: 6px; background: rgba(8, 15, 32, 0.85); }
+    button {
+      background: linear-gradient(135deg, #1d3557 0%, #0f172a 100%);
+      color: #fef9e7;
+      border: 1px solid rgba(212, 175, 55, 0.75);
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+    button.secondary { background: #334155; border-color: rgba(148, 163, 184, 0.45); box-shadow: none; }
+    button.danger { background: #991b1b; border-color: rgba(248, 113, 113, 0.5); box-shadow: none; }
+    button.success { background: #166534; border-color: rgba(74, 222, 128, 0.5); box-shadow: none; }
+    button.small { width: auto; padding: 6px 10px; font-size: 13px; margin: 6px 4px 0 0; display: inline-block; border-radius: 8px; }
+    button.mini { width: auto; padding: 3px 8px; font-size: 11px; margin: 0 0 0 5px; display: inline-block; border-radius: 6px; }
+
     .hidden { display: none; }
-    .msg { color: #15803d; font-weight: 600; margin-top: 10px; font-size: 14px; }
-    .err { color: #b91c1c; font-weight: 600; margin-top: 10px; font-size: 14px; word-break: break-word; }
-    .meta { font-size: 12px; color: #64748b; margin-bottom: 8px; }
-    .edited-badge {
-      background: #fef3c7;
-      color: #92400e;
-      font-size: 11px;
-      padding: 2px 6px;
-      border-radius: 6px;
-      margin-left: 6px;
-      font-weight: 600;
-    }
-    .history-box { margin-top: 20px; border-top: 1px solid #e2e8f0; padding-top: 14px; }
-    .hist-item {
-      border: 1px solid #e2e8f0;
+    .msg { color: #4ade80; font-weight: 600; margin-top: 10px; font-size: 14px; }
+    .err { color: #fca5a5; font-weight: 600; margin-top: 10px; font-size: 14px; word-break: break-word; }
+    .meta { font-size: 12px; color: #cbd5e1; margin-bottom: 8px; }
+    .edited-badge { background: #fef3c7; color: #92400e; font-size: 11px; padding: 2px 6px; border-radius: 6px; margin-left: 6px; font-weight: 600; }
+    .blocked-badge { background: #fee2e2; color: #991b1b; font-size: 11px; padding: 1px 6px; border-radius: 5px; margin-left: 5px; font-weight: 600; }
+    .section-box { margin-top: 20px; border-top: 1px solid rgba(212, 175, 55, 0.35); padding-top: 14px; }
+
+    /* Tabs */
+    .tab-bar { display: flex; gap: 8px; margin-bottom: 10px; }
+    .tab-btn {
+      flex: 1;
+      margin: 0;
+      padding: 9px 10px;
+      font-size: 13px;
       border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 10px;
-      background: #f8fafc;
+      background: rgba(15, 23, 42, 0.75);
+      color: #cbd5e1;
+      border: 1px solid rgba(212, 175, 55, 0.25);
+      box-shadow: none;
     }
-    .hist-date { font-weight: 700; font-size: 14px; }
-    .hist-title { font-size: 13px; color: #334155; margin: 3px 0 6px; }
-    .hist-row { font-size: 12px; color: #0f172a; margin: 4px 0; word-break: break-all; }
-    .hist-note { color: #475569; font-style: italic; margin-left: 4px; }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #1d3557 0%, #0f172a 100%);
+      color: #fef9e7;
+      border: 1px solid rgba(212, 175, 55, 0.85);
+    }
+
+    .user-details {
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: rgba(10, 20, 42, 0.78);
+      font-size: 12px;
+    }
+    .user-details summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: #e2c76b;
+      list-style: pointer;
+    }
+    .user-list { margin: 10px 0 0; padding: 0; list-style: none; }
+    .user-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+      word-break: break-all;
+    }
+    .user-row:first-child { border-top: 0; padding-top: 0; }
+    .user-email { font-weight: 700; color: #f8fafc; font-size: 12px; }
+    .user-sub { color: #cbd5e1; font-size: 11px; margin-top: 2px; }
+    .unique-pill {
+      display: inline-block;
+      background: rgba(212, 175, 55, 0.18);
+      border: 1px solid rgba(212, 175, 55, 0.55);
+      color: #fde68a;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+
+    .hist-item {
+      border: 1px solid rgba(212, 175, 55, 0.4);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: rgba(10, 20, 42, 0.78);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+    .hist-date { font-weight: 700; font-size: 14px; color: #f8fafc; }
+    .hist-title { font-size: 13px; color: #cbd5e1; margin: 3px 0 6px; }
+    .hist-row { font-size: 12px; color: #f1f5f9; margin: 6px 0; word-break: break-all; }
+    .hist-row a { color: #e2c76b; }
+    .hist-note { color: #cbd5e1; font-style: italic; margin-left: 4px; }
+    .link-details { margin: 2px 0 6px 6px; font-size: 12px; color: #cbd5e1; }
+    .link-details summary { cursor: pointer; font-weight: 600; color: #e2c76b; display: inline-block; }
+    .link-details-list { margin: 4px 0 0 14px; padding: 0; color: #f8fafc; }
+    .link-details-list li { margin: 4px 0; word-break: break-all; }
     .inline-edit-box {
       margin-top: 10px;
       padding: 10px;
-      border-radius: 8px;
-      background: #fff;
-      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: rgba(8, 15, 32, 0.9);
+      border: 1px solid rgba(212, 175, 55, 0.4);
     }
     .inline-edit-box label { font-size: 12px; margin-top: 6px; }
     .inline-edit-box input { padding: 8px; font-size: 13px; margin: 4px 0 6px; }
-    .inline-err { color: #b91c1c; font-size: 12px; font-weight: 600; margin-top: 6px; }
+    .inline-err { color: #fca5a5; font-size: 12px; font-weight: 600; margin-top: 6px; }
   </style>
 </head>
 <body>
   <div class="box">
-    <h2>Daily Task Admin (DTH)</h2>
+    <div class="brand-header">
+      <img src="./logo.png" alt="United Monetization Logo" class="brand-logo" />
+      <h1 class="brand-title">United Monetization</h1>
+      <div class="brand-subtitle">Daily Task Website</div>
+    </div>
+
+    <h2>Daily Task Admin</h2>
 
     <div id="loginBox">
       <label for="email">Admin Email</label>
@@ -124,7 +225,26 @@
       <button id="saveBtn" type="button">Publish Task (Timestamp)</button>
       <button id="logoutBtn" class="secondary" type="button">Logout</button>
 
-      <div class="history-box">
+      <div class="section-box">
+        <div class="tab-bar" role="tablist">
+          <button id="tabBlockedBtn" class="tab-btn active" type="button" role="tab" aria-selected="true">
+            Blocked Users
+          </button>
+          <button id="tabAllUsersBtn" class="tab-btn" type="button" role="tab" aria-selected="false">
+            All Users
+          </button>
+        </div>
+
+        <div id="blockedTabPanel">
+          <div id="blockedUsersContainer" class="meta">लोड होत आहे...</div>
+        </div>
+
+        <div id="allUsersTabPanel" class="hidden">
+          <div id="allUsersContainer" class="meta">लोड होत आहे...</div>
+        </div>
+      </div>
+
+      <div class="section-box">
         <h3>संपूर्ण हिस्ट्री (Admin Only)</h3>
         <div id="historyList" class="meta">लोड होत आहे...</div>
       </div>
@@ -165,6 +285,13 @@
     const saveBtn = document.getElementById("saveBtn");
     const msgEl = document.getElementById("msg");
     const errEl = document.getElementById("err");
+
+    const tabBlockedBtn = document.getElementById("tabBlockedBtn");
+    const tabAllUsersBtn = document.getElementById("tabAllUsersBtn");
+    const blockedTabPanel = document.getElementById("blockedTabPanel");
+    const allUsersTabPanel = document.getElementById("allUsersTabPanel");
+    const blockedUsersContainer = document.getElementById("blockedUsersContainer");
+    const allUsersContainer = document.getElementById("allUsersContainer");
     const historyListEl = document.getElementById("historyList");
 
     const titleEl = document.getElementById("title");
@@ -175,6 +302,14 @@
     const note1El = document.getElementById("note1");
     const note2El = document.getElementById("note2");
     const note3El = document.getElementById("note3");
+
+    let latestHistData = null;
+    let latestClicksData = null;
+    let latestUsersData = null;
+    let latestBlockedData = {};
+    let activeUserTab = "blocked";
+    let blockedDetailsOpen = false;
+    let allUsersDetailsOpen = false;
 
     function isValidHttpsUrl(raw) {
       try {
@@ -198,6 +333,25 @@
       errEl.textContent = "";
     }
 
+    function todayLocalIsoDate() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatDateLabel(dateStr) {
+      if (!dateStr) return "";
+      const [y, m, d] = String(dateStr).split("-").map(Number);
+      if (!y || !m || !d) return dateStr;
+      return new Date(y, m - 1, d).toLocaleDateString("mr-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric"
+      });
+    }
+
     function cutoffDateStr(daysAgo = 7) {
       const d = new Date();
       d.setDate(d.getDate() - daysAgo);
@@ -206,35 +360,273 @@
 
     function formatTime(ts) {
       if (!ts) return "";
-      return new Date(ts).toLocaleTimeString("mr-IN", {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit"
-      });
+      return new Date(ts).toLocaleTimeString("mr-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
     }
 
     function normalizeDayMap(rawVal) {
       if (!rawVal || typeof rawVal !== "object") return [];
       const entries = [];
-      if (rawVal.title || rawVal.url1 || rawVal.url2 || rawVal.url3) {
-        entries.push(["legacy", rawVal]);
-      }
+      if (rawVal.title || rawVal.url1 || rawVal.url2 || rawVal.url3) entries.push(["legacy", rawVal]);
       for (const [k, v] of Object.entries(rawVal)) {
-        if (v && typeof v === "object" && (v.title || v.url1 || v.url2 || v.url3)) {
-          entries.push([k, v]);
-        }
+        if (v && typeof v === "object" && (v.title || v.url1 || v.url2 || v.url3)) entries.push([k, v]);
       }
       return entries;
     }
 
-    async function loadExistingTask() {
+    function computeClicksByUser(clicksData) {
+      const statsMap = {};
+      if (!clicksData || typeof clicksData !== "object") return statsMap;
+
+      for (const [, dayObj] of Object.entries(clicksData)) {
+        if (!dayObj || typeof dayObj !== "object") continue;
+        for (const [, entryObj] of Object.entries(dayObj)) {
+          if (!entryObj || typeof entryObj !== "object") continue;
+          for (const [, linkUsers] of Object.entries(entryObj)) {
+            if (!linkUsers || typeof linkUsers !== "object") continue;
+            for (const [uid, cnt] of Object.entries(linkUsers)) {
+              const n = Number(cnt) || 0;
+              if (n > 0) {
+                if (!statsMap[uid]) statsMap[uid] = { uniqueClicks: 0, totalClicks: 0 };
+                statsMap[uid].uniqueClicks += 1;
+                statsMap[uid].totalClicks += n;
+              }
+            }
+          }
+        }
+      }
+      return statsMap;
+    }
+
+    function collectAllUserRecords(usersData, blockedData, clicksData) {
+      const clicksMap = computeClicksByUser(clicksData);
+      const uidSet = new Set([
+        ...Object.keys(usersData || {}),
+        ...Object.keys(blockedData || {}),
+        ...Object.keys(clicksMap)
+      ]);
+
+      const records = [];
+      for (const uid of uidSet) {
+        const uInfo = usersData?.[uid] || {};
+        const bInfo = blockedData?.[uid] || {};
+        const email = uInfo.email || bInfo.email || uid;
+        const isBlocked = Boolean(blockedData?.[uid]);
+        const uniqueClicks = clicksMap[uid]?.uniqueClicks || 0;
+        const totalClicks = clicksMap[uid]?.totalClicks || 0;
+        const lastClickAt = Number(uInfo.lastClickAt) || 0;
+        records.push({ uid, email, isBlocked, uniqueClicks, totalClicks, lastClickAt });
+      }
+
+      records.sort((a, b) => b.uniqueClicks - a.uniqueClicks || b.totalClicks - a.totalClicks || a.email.localeCompare(b.email));
+      return records;
+    }
+
+    function setUserTab(tabName) {
+      activeUserTab = tabName;
+      const isBlockedTab = tabName === "blocked";
+      tabBlockedBtn.classList.toggle("active", isBlockedTab);
+      tabAllUsersBtn.classList.toggle("active", !isBlockedTab);
+      tabBlockedBtn.setAttribute("aria-selected", String(isBlockedTab));
+      tabAllUsersBtn.setAttribute("aria-selected", String(!isBlockedTab));
+      blockedTabPanel.classList.toggle("hidden", !isBlockedTab);
+      allUsersTabPanel.classList.toggle("hidden", isBlockedTab);
+    }
+
+    function renderUsersDropdownPanel({ container, records, summaryText, emptyText, isOpen, onToggle }) {
+      container.innerHTML = "";
+
+      const details = document.createElement("details");
+      details.className = "user-details";
+      details.open = Boolean(isOpen);
+
+      const summary = document.createElement("summary");
+      summary.textContent = `Details (${records.length}) — ${summaryText}`;
+      details.appendChild(summary);
+
+      details.addEventListener("toggle", () => {
+        onToggle(details.open);
+      });
+
+      if (!records.length) {
+        const emptyDiv = document.createElement("div");
+        emptyDiv.className = "meta";
+        emptyDiv.style.margin = "10px 0 0";
+        emptyDiv.textContent = emptyText;
+        details.appendChild(emptyDiv);
+        container.appendChild(details);
+        return;
+      }
+
+      const ul = document.createElement("ul");
+      ul.className = "user-list";
+
+      for (const rec of records) {
+        const li = document.createElement("li");
+        li.className = "user-row";
+
+        const infoDiv = document.createElement("div");
+        const statusBadge = rec.isBlocked ? `<span class="blocked-badge">Blocked</span>` : "";
+        const lastSeen = rec.lastClickAt ? `<div class="user-sub">शेवटचा क्लिक: ${escapeHtml(formatTime(rec.lastClickAt))}</div>` : "";
+        infoDiv.innerHTML = `
+          <div class="user-email">${escapeHtml(rec.email)}${statusBadge}<span class="unique-pill">${rec.uniqueClicks} unique • ${rec.totalClicks} total</span></div>
+          ${lastSeen}
+        `;
+
+        const blockBtn = document.createElement("button");
+        blockBtn.type = "button";
+        blockBtn.className = `mini ${rec.isBlocked ? "success" : "danger"}`;
+        blockBtn.textContent = rec.isBlocked ? "Unblock" : "Block";
+        blockBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          toggleBlockUser(auth.currentUser, rec.uid, rec.email, !rec.isBlocked);
+        });
+
+        li.appendChild(infoDiv);
+        li.appendChild(blockBtn);
+        ul.appendChild(li);
+      }
+
+      details.appendChild(ul);
+      container.appendChild(details);
+    }
+
+    function renderUserTabs() {
+      const allRecords = collectAllUserRecords(
+        latestUsersData || {},
+        latestBlockedData || {},
+        latestClicksData || {}
+      );
+      const blockedRecords = allRecords.filter((r) => r.isBlocked);
+
+      renderUsersDropdownPanel({
+        container: blockedUsersContainer,
+        records: blockedRecords,
+        summaryText: "ब्लॉक युजर्स पाहण्यासाठी क्लिक करा",
+        emptyText: "कोणताही युजर ब्लॉक नाही.",
+        isOpen: blockedDetailsOpen,
+        onToggle: (open) => { blockedDetailsOpen = open; }
+      });
+
+      renderUsersDropdownPanel({
+        container: allUsersContainer,
+        records: allRecords,
+        summaryText: "सर्व युजर्स पाहण्यासाठी क्लिक करा",
+        emptyText: "अजून कोणताही युजर नोंदवलेला नाही.",
+        isOpen: allUsersDetailsOpen,
+        onToggle: (open) => { allUsersDetailsOpen = open; }
+      });
+    }
+
+    async function toggleBlockUser(user, uid, email, shouldBlock) {
+      if (!user || !uid) return;
+      const actionLabel = shouldBlock ? "ब्लॉक" : "अनलॉक";
+      if (!confirm(`${email} ला ${actionLabel} करायचे आहे का?`)) return;
+
+      clearStatus();
       try {
-        const res = await fetch(`${BASE_URL}/current.json`, { cache: "no-store" });
+        const idToken = await user.getIdToken(true);
+        const encUid = encodeURIComponent(uid);
+        const url = `${BASE_URL}/blocked_users/${encUid}.json?auth=${encodeURIComponent(idToken)}`;
+
+        const res = shouldBlock
+          ? await fetch(url, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ email: email || "", blockedAt: Date.now() }),
+              cache: "no-store"
+            })
+          : await fetch(url, { method: "DELETE", cache: "no-store" });
+
+        if (!res.ok) {
+          const errJson = await res.json().catch(() => ({}));
+          throw new Error(errJson?.error || `HTTP ${res.status}`);
+        }
+
+        if (shouldBlock) {
+          latestBlockedData[uid] = { email: email || "", blockedAt: Date.now() };
+        } else {
+          delete latestBlockedData[uid];
+        }
+
+        renderUserTabs();
+        renderHistoryCards(user);
+        msgEl.textContent = `${email} ${shouldBlock ? "ब्लॉक" : "अनलॉक"} झाला.`;
+      } catch (e) {
+        errEl.textContent = e?.message || `${actionLabel} करता आला नाही.`;
+      }
+    }
+
+    function summarizeEntryClicks(clicksData, dt, entryKey) {
+      const entryObj = clicksData?.[dt]?.[entryKey] || {};
+      return ["link1", "link2", "link3"].map((lk, idx) => {
+        const usersMap = entryObj?.[lk] || {};
+        let totalClicks = 0;
+        let uniqueUsers = 0;
+        for (const cnt of Object.values(usersMap)) {
+          const n = Number(cnt) || 0;
+          if (n > 0) {
+            totalClicks += n;
+            uniqueUsers += 1;
+          }
+        }
+        return { linkKey: lk, label: `Link ${idx + 1}`, totalClicks, uniqueUsers };
+      });
+    }
+
+    function buildLinkUserDetails(clicksData, usersData, dt, entryKey, linkKey) {
+      const usersMap = clicksData?.[dt]?.[entryKey]?.[linkKey] || {};
+      const entries = Object.entries(usersMap)
+        .filter(([, cnt]) => Number(cnt) > 0)
+        .sort((a, b) => (Number(b[1]) || 0) - (Number(a[1]) || 0));
+
+      const details = document.createElement("details");
+      details.className = "link-details";
+
+      const summary = document.createElement("summary");
+      summary.textContent = "Details";
+      details.appendChild(summary);
+
+      if (!entries.length) {
+        const emptyDiv = document.createElement("div");
+        emptyDiv.className = "link-details-list";
+        emptyDiv.textContent = "अजून कोणीही क्लिक केले नाही.";
+        details.appendChild(emptyDiv);
+        return details;
+      }
+
+      const ul = document.createElement("ul");
+      ul.className = "link-details-list";
+
+      for (const [uid, cnt] of entries) {
+        const email = usersData?.[uid]?.email || uid;
+        const isBlocked = Boolean(latestBlockedData?.[uid]);
+
+        const li = document.createElement("li");
+        li.innerHTML = `${escapeHtml(email)} <strong>(${Number(cnt)} clicks)</strong>${isBlocked ? `<span class="blocked-badge">Blocked</span>` : ""}`;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `mini ${isBlocked ? "success" : "danger"}`;
+        btn.textContent = isBlocked ? "Unblock" : "Block";
+        btn.addEventListener("click", () => toggleBlockUser(auth.currentUser, uid, email, !isBlocked));
+
+        li.appendChild(btn);
+        ul.appendChild(li);
+      }
+
+      details.appendChild(ul);
+      return details;
+    }
+
+    async function loadExistingTask(user) {
+      try {
+        const idToken = await user.getIdToken();
+        const res = await fetch(`${BASE_URL}/current.json?auth=${encodeURIComponent(idToken)}`, { cache: "no-store" });
         if (!res.ok) return;
         const data = await res.json();
         if (!data) return;
         titleEl.value = data.title || "";
-        dateEl.value = data.date || new Date().toISOString().slice(0, 10);
+        if (!dateEl.value) dateEl.value = data.date || todayLocalIsoDate();
         url1El.value = data.url1 || "";
         url2El.value = data.url2 || "";
         url3El.value = data.url3 || "";
@@ -270,17 +662,10 @@
         const idToken = await user.getIdToken(true);
         const updatedAt = originalItem.updatedAt || Date.now();
         const keptTimeLabel = originalItem.timeLabel || timeLabel;
+        const dateLabel = formatDateLabel(date);
 
-        // Users साठी फक्त लिंक्स (notes आणि edited टॅग नाहीत)
-        const publicPayload = { title, date, timeLabel: keptTimeLabel, url1, url2, url3, updatedAt };
-        const historyPayload = {
-          ...publicPayload,
-          note1,
-          note2,
-          note3,
-          edited: true,
-          editedAt: Date.now()
-        };
+        const publicPayload = { title, date, dateLabel, timeLabel: keptTimeLabel, url1, url2, url3, updatedAt };
+        const historyPayload = { ...publicPayload, note1, note2, note3, edited: true, editedAt: Date.now() };
 
         const sendJson = (path, method, bodyObj) =>
           fetch(`${BASE_URL}/${path}.json?auth=${encodeURIComponent(idToken)}`, {
@@ -302,17 +687,14 @@
           requests.push(sendJson(`weekly_history/${encTargetDate}/${encKey}`, "PUT", publicPayload));
         }
 
-        // फक्त हाच टास्क सध्या current वर असेल तरच current अपडेट करा
-        const curRes = await fetch(`${BASE_URL}/current.json`, { cache: "no-store" });
+        const curRes = await fetch(`${BASE_URL}/current.json?auth=${encodeURIComponent(idToken)}`, { cache: "no-store" });
         const curData = curRes.ok ? await curRes.json() : null;
         const shouldUpdateCurrent =
           curData &&
           ((originalItem.updatedAt && curData.updatedAt === originalItem.updatedAt) ||
             (entryKey === "legacy" && curData.date === dt && !curData.timeLabel));
 
-        if (shouldUpdateCurrent) {
-          requests.push(sendJson("current", "PUT", publicPayload));
-        }
+        if (shouldUpdateCurrent) requests.push(sendJson("current", "PUT", publicPayload));
 
         const results = await Promise.all(requests);
         for (const r of results) {
@@ -323,7 +705,7 @@
         }
 
         await loadAdminHistory(user);
-        msgEl.textContent = `${dt} (${keptTimeLabel}) टास्क अपडेट झाला (Edited).`;
+        msgEl.textContent = `${dateLabel} (${keptTimeLabel}) टास्क अपडेट झाला (Edited).`;
       } catch (e) {
         inlineErrEl.textContent = e?.message || "Update करता आला नाही.";
       } finally {
@@ -333,7 +715,7 @@
     }
 
     async function deleteTaskEntry(user, dt, entryKey, updatedAt) {
-      if (!confirm(`${dt} (${entryKey}) हा टास्क डिलीट करायचा आहे का?`)) return;
+      if (!confirm(`${formatDateLabel(dt)} (${entryKey}) हा टास्क डिलीट करायचा आहे का?`)) return;
 
       clearStatus();
       try {
@@ -342,26 +724,16 @@
         const encKey = encodeURIComponent(entryKey);
 
         const delPath = (path) =>
-          fetch(`${BASE_URL}/${path}.json?auth=${encodeURIComponent(idToken)}`, {
-            method: "DELETE",
-            cache: "no-store"
-          });
+          fetch(`${BASE_URL}/${path}.json?auth=${encodeURIComponent(idToken)}`, { method: "DELETE", cache: "no-store" });
 
         const clearLegacyFields = (path) =>
           fetch(`${BASE_URL}/${path}.json?auth=${encodeURIComponent(idToken)}`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              title: null,
-              date: null,
-              timeLabel: null,
-              url1: null,
-              url2: null,
-              url3: null,
-              note1: null,
-              note2: null,
-              note3: null,
-              updatedAt: null
+              title: null, date: null, dateLabel: null, timeLabel: null,
+              url1: null, url2: null, url3: null,
+              note1: null, note2: null, note3: null, updatedAt: null
             }),
             cache: "no-store"
           });
@@ -369,18 +741,11 @@
         const requests =
           entryKey === "legacy"
             ? [clearLegacyFields(`history/${encDate}`), clearLegacyFields(`weekly_history/${encDate}`)]
-            : [
-                delPath(`history/${encDate}/${encKey}`),
-                delPath(`weekly_history/${encDate}/${encKey}`)
-              ];
+            : [delPath(`history/${encDate}/${encKey}`), delPath(`weekly_history/${encDate}/${encKey}`)];
 
-        const curRes = await fetch(`${BASE_URL}/current.json`, { cache: "no-store" });
+        const curRes = await fetch(`${BASE_URL}/current.json?auth=${encodeURIComponent(idToken)}`, { cache: "no-store" });
         const curData = curRes.ok ? await curRes.json() : null;
-        if (
-          curData &&
-          ((updatedAt && curData.updatedAt === updatedAt) ||
-            (entryKey === "legacy" && curData.date === dt && !curData.timeLabel))
-        ) {
+        if (curData && ((updatedAt && curData.updatedAt === updatedAt) || (entryKey === "legacy" && curData.date === dt && !curData.timeLabel))) {
           requests.push(delPath("current"));
         }
 
@@ -393,190 +758,221 @@
         }
 
         await loadAdminHistory(user);
-        msgEl.textContent = `${dt} मधील टास्क डिलीट झाला (तारीख/इतर टास्क सुरक्षित).`;
+        msgEl.textContent = `${formatDateLabel(dt)} मधील टास्क डिलीट झाला (तारीख/इतर टास्क सुरक्षित).`;
       } catch (e) {
         errEl.textContent = e?.message || "Delete करता आला नाही.";
       }
     }
 
+    function renderHistoryCards(user) {
+      const data = latestHistData;
+      const clicksData = latestClicksData || {};
+      const usersData = latestUsersData || {};
+
+      if (!data || typeof data !== "object") {
+        historyListEl.textContent = "अजून हिस्ट्री नाही.";
+        return;
+      }
+
+      const flat = [];
+      for (const [dt, dayObj] of Object.entries(data)) {
+        for (const [entryKey, item] of normalizeDayMap(dayObj)) {
+          flat.push({ dt, entryKey, item: item || {} });
+        }
+      }
+      flat.sort((a, b) => (b.item.updatedAt || 0) - (a.item.updatedAt || 0) || b.dt.localeCompare(a.dt));
+
+      if (!flat.length) {
+        historyListEl.textContent = "अजून हिस्ट्री नाही.";
+        return;
+      }
+
+      historyListEl.innerHTML = "";
+      for (const { dt, entryKey, item } of flat) {
+        const dtLabel = item.dateLabel || formatDateLabel(item.date || dt);
+        const timeLabel = item.timeLabel || formatTime(item.updatedAt) || entryKey;
+        const editedBadge = item.edited ? `<span class="edited-badge">Edited</span>` : "";
+        const linkStats = summarizeEntryClicks(clicksData, dt, entryKey);
+        const linkStatsMap = Object.fromEntries(linkStats.map((s) => [s.linkKey, s]));
+
+        const div = document.createElement("div");
+        div.className = "hist-item";
+
+        const viewDiv = document.createElement("div");
+        viewDiv.innerHTML = `
+          <div class="hist-date">${escapeHtml(dtLabel)} • ${escapeHtml(timeLabel)}${editedBadge}</div>
+          <div class="hist-title">${escapeHtml(item.title || "")}</div>
+        `;
+
+        const linkRows = [
+          ["link1", 1, item.url1, item.note1],
+          ["link2", 2, item.url2, item.note2],
+          ["link3", 3, item.url3, item.note3]
+        ].filter(([, , u, n]) => u || n);
+
+        for (const [lk, idx, u, n] of linkRows) {
+          const stat = linkStatsMap[lk] || { totalClicks: 0, uniqueUsers: 0 };
+          const rowDiv = document.createElement("div");
+          rowDiv.className = "hist-row";
+
+          const linkHtml = isValidHttpsUrl(u)
+            ? `<a href="${escapeHtml(u.trim())}" target="_blank" rel="noopener">Link ${idx}</a>`
+            : `<span>Link ${idx}</span>`;
+          const statHtml = `<span class="meta" style="margin:0 0 0 6px;">(${stat.totalClicks} clicks • ${stat.uniqueUsers} unique)</span>`;
+          const noteHtml = n ? `<span class="hist-note">— ${escapeHtml(n)}</span>` : "";
+          rowDiv.innerHTML = `${linkHtml}${statHtml}${noteHtml}`;
+
+          const detailsNode = buildLinkUserDetails(clicksData, usersData, dt, entryKey, lk);
+          if (detailsNode instanceof Node) {
+            rowDiv.appendChild(detailsNode);
+          }
+          viewDiv.appendChild(rowDiv);
+        }
+
+        const btnRow = document.createElement("div");
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "small secondary";
+        editBtn.textContent = "Edit";
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "small danger";
+        delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", () => deleteTaskEntry(user, dt, entryKey, item.updatedAt));
+
+        btnRow.appendChild(editBtn);
+        btnRow.appendChild(delBtn);
+
+        const editBox = document.createElement("div");
+        editBox.className = "inline-edit-box hidden";
+        editBox.innerHTML = `
+          <label>Task Title</label>
+          <input type="text" data-field="title" value="${escapeHtml(item.title || "")}" />
+          <label>Date</label>
+          <input type="date" data-field="date" value="${escapeHtml(item.date || dt)}" />
+          <label>Link 1 & Note</label>
+          <input type="url" data-field="url1" value="${escapeHtml(item.url1 || "")}" placeholder="https://..." />
+          <input type="text" data-field="note1" value="${escapeHtml(item.note1 || "")}" placeholder="Admin note 1" />
+          <label>Link 2 & Note</label>
+          <input type="url" data-field="url2" value="${escapeHtml(item.url2 || "")}" placeholder="https://..." />
+          <input type="text" data-field="note2" value="${escapeHtml(item.note2 || "")}" placeholder="Admin note 2" />
+          <label>Link 3 & Note</label>
+          <input type="url" data-field="url3" value="${escapeHtml(item.url3 || "")}" placeholder="https://..." />
+          <input type="text" data-field="note3" value="${escapeHtml(item.note3 || "")}" placeholder="Admin note 3" />
+          <div class="inline-err" data-field="err"></div>
+        `;
+
+        const saveInlineBtn = document.createElement("button");
+        saveInlineBtn.type = "button";
+        saveInlineBtn.className = "small success";
+        saveInlineBtn.textContent = "Save Changes";
+
+        const cancelInlineBtn = document.createElement("button");
+        cancelInlineBtn.type = "button";
+        cancelInlineBtn.className = "small secondary";
+        cancelInlineBtn.textContent = "Cancel";
+
+        const inlineForm = {
+          title: editBox.querySelector('[data-field="title"]'),
+          date: editBox.querySelector('[data-field="date"]'),
+          url1: editBox.querySelector('[data-field="url1"]'),
+          url2: editBox.querySelector('[data-field="url2"]'),
+          url3: editBox.querySelector('[data-field="url3"]'),
+          note1: editBox.querySelector('[data-field="note1"]'),
+          note2: editBox.querySelector('[data-field="note2"]'),
+          note3: editBox.querySelector('[data-field="note3"]')
+        };
+        const inlineErrEl = editBox.querySelector('[data-field="err"]');
+
+        editBtn.addEventListener("click", () => {
+          editBox.classList.toggle("hidden");
+          inlineErrEl.textContent = "";
+        });
+        cancelInlineBtn.addEventListener("click", () => {
+          editBox.classList.add("hidden");
+          inlineErrEl.textContent = "";
+        });
+        saveInlineBtn.addEventListener("click", () =>
+          saveInlineEdit(user, dt, entryKey, item, timeLabel, inlineForm, inlineErrEl, saveInlineBtn)
+        );
+
+        editBox.appendChild(saveInlineBtn);
+        editBox.appendChild(cancelInlineBtn);
+
+        div.appendChild(viewDiv);
+        div.appendChild(btnRow);
+        div.appendChild(editBox);
+        historyListEl.appendChild(div);
+      }
+    }
+
     async function loadAdminHistory(user) {
+      let histData = null;
+      let clicksData = {};
+      let usersData = {};
+      let blockedData = {};
+
       try {
         const idToken = await user.getIdToken();
-        const res = await fetch(
-          `${BASE_URL}/history.json?auth=${encodeURIComponent(idToken)}`,
-          { cache: "no-store" }
-        );
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        if (!data) {
-          historyListEl.textContent = "अजून हिस्ट्री नाही.";
-          return;
-        }
+        const [resHist, resClicks, resUsers, resBlocked] = await Promise.all([
+          fetch(`${BASE_URL}/history.json?auth=${encodeURIComponent(idToken)}`, { cache: "no-store" }),
+          fetch(`${BASE_URL}/clicks.json?auth=${encodeURIComponent(idToken)}`, { cache: "no-store" }),
+          fetch(`${BASE_URL}/users.json?auth=${encodeURIComponent(idToken)}`, { cache: "no-store" }),
+          fetch(`${BASE_URL}/blocked_users.json?auth=${encodeURIComponent(idToken)}`, { cache: "no-store" })
+        ]);
+        if (!resHist.ok) throw new Error(`HTTP ${resHist.status}`);
 
-        const flat = [];
-        for (const [dt, dayObj] of Object.entries(data)) {
-          for (const [entryKey, item] of normalizeDayMap(dayObj)) {
-            flat.push({ dt, entryKey, item: item || {} });
-          }
-        }
-        flat.sort(
-          (a, b) => (b.item.updatedAt || 0) - (a.item.updatedAt || 0) || b.dt.localeCompare(a.dt)
-        );
-
-        if (!flat.length) {
-          historyListEl.textContent = "अजून हिस्ट्री नाही.";
-          return;
-        }
-
-        historyListEl.innerHTML = "";
-        for (const { dt, entryKey, item } of flat) {
-          const timeLabel = item.timeLabel || formatTime(item.updatedAt) || entryKey;
-          const editedBadge = item.edited
-            ? `<span class="edited-badge">Edited</span>`
-            : "";
-
-          const rows = [
-            [1, item.url1, item.note1],
-            [2, item.url2, item.note2],
-            [3, item.url3, item.note3]
-          ]
-            .filter(([, u, n]) => u || n)
-            .map(([idx, u, n]) => {
-              const linkHtml = isValidHttpsUrl(u)
-                ? `<a href="${escapeHtml(u.trim())}" target="_blank" rel="noopener">Link ${idx}</a>`
-                : `<span>Link ${idx}</span>`;
-              const noteHtml = n ? `<span class="hist-note">— ${escapeHtml(n)}</span>` : "";
-              return `<div class="hist-row">${linkHtml}${noteHtml}</div>`;
-            })
-            .join("");
-
-          const div = document.createElement("div");
-          div.className = "hist-item";
-
-          const viewDiv = document.createElement("div");
-          viewDiv.innerHTML = `
-            <div class="hist-date">${escapeHtml(dt)} • ${escapeHtml(timeLabel)}${editedBadge}</div>
-            <div class="hist-title">${escapeHtml(item.title || "")}</div>
-            ${rows}
-          `;
-
-          const btnRow = document.createElement("div");
-
-          const editBtn = document.createElement("button");
-          editBtn.type = "button";
-          editBtn.className = "small secondary";
-          editBtn.textContent = "Edit";
-
-          const delBtn = document.createElement("button");
-          delBtn.type = "button";
-          delBtn.className = "small danger";
-          delBtn.textContent = "Delete";
-          delBtn.addEventListener("click", () =>
-            deleteTaskEntry(user, dt, entryKey, item.updatedAt)
-          );
-
-          btnRow.appendChild(editBtn);
-          btnRow.appendChild(delBtn);
-
-          // Inline edit box (सुरुवातीला लपवलेला)
-          const editBox = document.createElement("div");
-          editBox.className = "inline-edit-box hidden";
-          editBox.innerHTML = `
-            <label>Task Title</label>
-            <input type="text" data-field="title" value="${escapeHtml(item.title || "")}" />
-            <label>Date</label>
-            <input type="date" data-field="date" value="${escapeHtml(item.date || dt)}" />
-            <label>Link 1 & Note</label>
-            <input type="url" data-field="url1" value="${escapeHtml(item.url1 || "")}" placeholder="https://..." />
-            <input type="text" data-field="note1" value="${escapeHtml(item.note1 || "")}" placeholder="Admin note 1" />
-            <label>Link 2 & Note</label>
-            <input type="url" data-field="url2" value="${escapeHtml(item.url2 || "")}" placeholder="https://..." />
-            <input type="text" data-field="note2" value="${escapeHtml(item.note2 || "")}" placeholder="Admin note 2" />
-            <label>Link 3 & Note</label>
-            <input type="url" data-field="url3" value="${escapeHtml(item.url3 || "")}" placeholder="https://..." />
-            <input type="text" data-field="note3" value="${escapeHtml(item.note3 || "")}" placeholder="Admin note 3" />
-            <div class="inline-err" data-field="err"></div>
-          `;
-
-          const saveInlineBtn = document.createElement("button");
-          saveInlineBtn.type = "button";
-          saveInlineBtn.className = "small success";
-          saveInlineBtn.textContent = "Save Changes";
-
-          const cancelInlineBtn = document.createElement("button");
-          cancelInlineBtn.type = "button";
-          cancelInlineBtn.className = "small secondary";
-          cancelInlineBtn.textContent = "Cancel";
-
-          const inlineForm = {
-            title: editBox.querySelector('[data-field="title"]'),
-            date: editBox.querySelector('[data-field="date"]'),
-            url1: editBox.querySelector('[data-field="url1"]'),
-            url2: editBox.querySelector('[data-field="url2"]'),
-            url3: editBox.querySelector('[data-field="url3"]'),
-            note1: editBox.querySelector('[data-field="note1"]'),
-            note2: editBox.querySelector('[data-field="note2"]'),
-            note3: editBox.querySelector('[data-field="note3"]')
-          };
-          const inlineErrEl = editBox.querySelector('[data-field="err"]');
-
-          editBtn.addEventListener("click", () => {
-            editBox.classList.toggle("hidden");
-            inlineErrEl.textContent = "";
-          });
-
-          cancelInlineBtn.addEventListener("click", () => {
-            editBox.classList.add("hidden");
-            inlineErrEl.textContent = "";
-          });
-
-          saveInlineBtn.addEventListener("click", () =>
-            saveInlineEdit(user, dt, entryKey, item, timeLabel, inlineForm, inlineErrEl, saveInlineBtn)
-          );
-
-          editBox.appendChild(saveInlineBtn);
-          editBox.appendChild(cancelInlineBtn);
-
-          div.appendChild(viewDiv);
-          div.appendChild(btnRow);
-          div.appendChild(editBox);
-          historyListEl.appendChild(div);
-        }
+        histData = await resHist.json();
+        clicksData = resClicks.ok ? await resClicks.json() : {};
+        usersData = resUsers.ok ? await resUsers.json() : {};
+        blockedData = resBlocked.ok ? (await resBlocked.json()) || {} : {};
       } catch (e) {
         historyListEl.textContent = `हिस्ट्री लोड झाली नाही: ${e?.message || ""}`;
+        return;
+      }
+
+      latestHistData = histData;
+      latestClicksData = clicksData;
+      latestUsersData = usersData;
+      latestBlockedData = blockedData;
+
+      renderUserTabs();
+
+      try {
+        renderHistoryCards(user);
+      } catch (e) {
+        historyListEl.textContent = `हिस्ट्री रेंडर झाली नाही: ${e?.message || ""}`;
       }
     }
 
     async function pruneOldWeeklyHistory(idToken) {
       const cutoff = cutoffDateStr(7);
-      const res = await fetch(
-        `${BASE_URL}/weekly_history.json?auth=${encodeURIComponent(idToken)}`,
-        { cache: "no-store" }
-      );
+      const res = await fetch(`${BASE_URL}/weekly_history.json?auth=${encodeURIComponent(idToken)}`, { cache: "no-store" });
       if (!res.ok) return;
       const data = await res.json();
       if (!data) return;
-
       const oldDates = Object.keys(data).filter((dt) => dt < cutoff);
       await Promise.all(
         oldDates.map((dt) =>
-          fetch(`${BASE_URL}/weekly_history/${encodeURIComponent(dt)}.json?auth=${encodeURIComponent(idToken)}`, {
-            method: "DELETE"
-          })
+          fetch(`${BASE_URL}/weekly_history/${encodeURIComponent(dt)}.json?auth=${encodeURIComponent(idToken)}`, { method: "DELETE" })
         )
       );
     }
+
+    tabBlockedBtn.addEventListener("click", () => setUserTab("blocked"));
+    tabAllUsersBtn.addEventListener("click", () => setUserTab("all"));
 
     onAuthStateChanged(auth, async (user) => {
       clearStatus();
       const loggedIn = Boolean(user);
       loginBox.classList.toggle("hidden", loggedIn);
       panelBox.classList.toggle("hidden", !loggedIn);
-
       if (loggedIn) {
         activeUser.textContent = `Logged in: ${user.email}`;
-        if (!dateEl.value) dateEl.value = new Date().toISOString().slice(0, 10);
-        await loadExistingTask();
+        if (!dateEl.value) dateEl.value = todayLocalIsoDate();
+        setUserTab(activeUserTab);
+        await loadExistingTask(user);
         await loadAdminHistory(user);
       }
     });
@@ -625,7 +1021,6 @@
 
       saveBtn.disabled = true;
       saveBtn.textContent = "Publishing...";
-
       try {
         const user = auth.currentUser;
         if (!user) throw new Error("आधी Login करा.");
@@ -634,8 +1029,9 @@
         const updatedAt = Date.now();
         const entryKey = `t_${updatedAt}`;
         const timeLabel = formatTime(updatedAt);
+        const dateLabel = formatDateLabel(date);
 
-        const publicPayload = { title, date, timeLabel, url1, url2, url3, updatedAt };
+        const publicPayload = { title, date, dateLabel, timeLabel, url1, url2, url3, updatedAt };
         const historyPayload = { ...publicPayload, note1, note2, note3 };
 
         const controller = new AbortController();
@@ -669,10 +1065,9 @@
 
         await pruneOldWeeklyHistory(idToken);
         await loadAdminHistory(user);
-        msgEl.textContent = `${date} (${timeLabel}) ला टास्क पब्लिश झाला!`;
+        msgEl.textContent = `${dateLabel} (${timeLabel}) ला टास्क पब्लिश झाला!`;
       } catch (e) {
-        errEl.textContent =
-          e?.name === "AbortError" ? "Save timed out." : (e?.message || "Save करता आला नाही.");
+        errEl.textContent = e?.name === "AbortError" ? "Save timed out." : (e?.message || "Save करता आला नाही.");
       } finally {
         saveBtn.disabled = false;
         saveBtn.textContent = "Publish Task (Timestamp)";
