@@ -328,7 +328,6 @@
       return entries;
     }
 
-    // UID-आधारित Opened स्टेटस (localStorage)
     function openedKey(uid, dateStr, entryKey, linkKey) {
       return `um_opened_${uid}_${dateStr}_${entryKey || "current"}_${linkKey}`;
     }
@@ -430,6 +429,17 @@
           return false;
         }
         if (!rPut.ok) return false;
+
+        const logPath = `click_logs/${encodeURIComponent(dateStr)}/${encodeURIComponent(entryKey || "current")}/${encodeURIComponent(linkKey)}/${encUid}`;
+        await fetch(`${BASE_URL}/${logPath}.json?auth=${encodeURIComponent(idToken)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: user.email || "",
+            clickedAt: Date.now()
+          }),
+          keepalive: true
+        }).catch(() => {});
 
         const userUrl = `${BASE_URL}/users/${encUid}.json?auth=${encodeURIComponent(idToken)}`;
         await fetch(userUrl, {
