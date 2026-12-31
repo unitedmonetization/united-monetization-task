@@ -1,19 +1,19 @@
 {
-  "name": "United Monetization Daily Task",
+  "name": "United Monetization - Daily Task Website",
   "short_name": "Daily Task",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f8fafc",
+  "background_color": "#0f172a",
   "theme_color": "#0f172a",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "./logo.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "./icon-512.png",
+      "src": "./logo.png",
       "sizes": "512x512",
       "type": "image/png"
     }
