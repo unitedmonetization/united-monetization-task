@@ -172,7 +172,6 @@
       <div class="brand-subtitle">Daily Task Website</div>
     </div>
 
-    <!-- Auth Box -->
     <div id="authBox">
       <h2 id="authTitle">User Login</h2>
       <div class="meta">टास्क पाहण्यासाठी आणि क्लिक काउंट नोंदवण्यासाठी लॉगिन करा.</div>
@@ -191,7 +190,6 @@
       <div id="authErr" class="err"></div>
     </div>
 
-    <!-- Task Box -->
     <div id="taskBox" class="hidden">
       <div id="userBar" class="meta"></div>
 
@@ -243,17 +241,17 @@
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyANLFfpXL-xKZA1IgpyMM7GcyBZ2RDYQXg",
-      authDomain: "united-monetization-dth.firebaseapp.com",
-      projectId: "united-monetization-dth",
-      storageBucket: "united-monetization-dth.firebasestorage.app",
-      messagingSenderId: "816839609735",
-      appId: "1:816839609735:web:10d70b56f5bde20b779722",
-      measurementId: "G-RWMQZJX6XF"
+      apiKey: "AIzaSyAHOCDArgznjouhzPUs1nFbxqHteEiWhQE",
+      authDomain: "united-monetization-task.firebaseapp.com",
+      databaseURL: "https://united-monetization-task-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "united-monetization-task",
+      storageBucket: "united-monetization-task.firebasestorage.app",
+      messagingSenderId: "80379076936",
+      appId: "1:80379076936:web:df3c2219155f327590937d",
+      measurementId: "G-HCLDHJJKQW"
     };
 
-    const BASE_URL =
-      "https://united-monetization-dth-default-rtdb.asia-southeast1.firebasedatabase.app/daily_links";
+    const BASE_URL = `${firebaseConfig.databaseURL}/daily_links`;
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
