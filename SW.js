@@ -1,9 +1,11 @@
-const CACHE_NAME = "um-daily-task-v2";
+const CACHE_NAME = "um-daily-task-v1";
 const ASSETS = [
   "./",
   "./index.html",
   "./admin.html",
-  "./manifest.json"
+  "./manifest.json",
+  "./logo.png",
+  "./bg.jpg"
 ];
 
 self.addEventListener("install", (event) => {
@@ -30,8 +32,8 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     fetch(event.request)
       .then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+        const clone = res.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
         return res;
       })
       .catch(() => caches.match(event.request))
