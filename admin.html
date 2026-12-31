@@ -83,7 +83,8 @@
       background: rgba(10, 20, 42, 0.75);
     }
     .link-group label { margin-top: 0; }
-    .link-group input { margin-bottom: 0; background: rgba(8, 15, 32, 0.85); }
+    .link-group input { margin-bottom: 6px; background: rgba(8, 15, 32, 0.85); }
+    .link-group input:last-child { margin-bottom: 0; }
     button {
       background: linear-gradient(135deg, #1d3557 0%, #0f172a 100%);
       color: #fef9e7;
@@ -189,6 +190,7 @@
     .hist-title { font-size: 13px; color: #cbd5e1; margin: 3px 0 6px; }
     .hist-row { font-size: 12px; color: #f1f5f9; margin: 6px 0; word-break: break-all; }
     .hist-row a { color: #e2c76b; }
+    .hist-note { color: #cbd5e1; font-style: italic; margin-left: 4px; }
     .link-details { margin: 2px 0 6px 6px; font-size: 12px; color: #cbd5e1; }
     .link-details summary { cursor: pointer; font-weight: 600; color: #e2c76b; display: inline-block; }
     .link-details-list { margin: 4px 0 0 14px; padding: 0; color: #f8fafc; }
@@ -235,16 +237,19 @@
       <div class="link-group">
         <label for="url1">Link 1 (https:// only)</label>
         <input type="url" id="url1" placeholder="https://example.com/1" />
+        <input type="text" id="note1" placeholder="Link 1 Note (Admin History only)" />
       </div>
 
       <div class="link-group">
         <label for="url2">Link 2 (https:// only)</label>
         <input type="url" id="url2" placeholder="https://example.com/2" />
+        <input type="text" id="note2" placeholder="Link 2 Note (Admin History only)" />
       </div>
 
       <div class="link-group">
         <label for="url3">Link 3 (https:// only)</label>
         <input type="url" id="url3" placeholder="https://example.com/3" />
+        <input type="text" id="note3" placeholder="Link 3 Note (Admin History only)" />
       </div>
 
       <button id="saveBtn" type="button">Publish Task (Timestamp)</button>
@@ -316,6 +321,9 @@
     const url1El = document.getElementById("url1");
     const url2El = document.getElementById("url2");
     const url3El = document.getElementById("url3");
+    const note1El = document.getElementById("note1");
+    const note2El = document.getElementById("note2");
+    const note3El = document.getElementById("note3");
 
     let latestHistData = null;
     let latestClicksData = null;
@@ -906,6 +914,9 @@
       const url1 = inlineForm.url1.value.trim();
       const url2 = inlineForm.url2.value.trim();
       const url3 = inlineForm.url3.value.trim();
+      const note1 = inlineForm.note1.value.trim();
+      const note2 = inlineForm.note2.value.trim();
+      const note3 = inlineForm.note3.value.trim();
 
       if (!title || !date || !isValidHttpsUrl(url1)) {
         inlineErrEl.textContent = "Title, Date आणि किमान Link 1 (https://) भरा.";
@@ -926,7 +937,7 @@
         const dateLabel = formatDateLabel(date);
 
         const publicPayload = { title, date, dateLabel, timeLabel: keptTimeLabel, url1, url2, url3, updatedAt };
-        const historyPayload = { ...publicPayload, edited: true, editedAt: Date.now() };
+        const historyPayload = { ...publicPayload, note1, note2, note3, edited: true, editedAt: Date.now() };
 
         const sendJson = (path, method, bodyObj) =>
           fetch(`${BASE_URL}/${path}.json?auth=${encodeURIComponent(idToken)}`, {
@@ -993,7 +1004,8 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               title: null, date: null, dateLabel: null, timeLabel: null,
-              url1: null, url2: null, url3: null, updatedAt: null
+              url1: null, url2: null, url3: null,
+              note1: null, note2: null, note3: null, updatedAt: null
             }),
             cache: "no-store"
           });
@@ -1065,12 +1077,12 @@
         `;
 
         const linkRows = [
-          ["link1", 1, item.url1],
-          ["link2", 2, item.url2],
-          ["link3", 3, item.url3]
-        ].filter(([, , u]) => u);
+          ["link1", 1, item.url1, item.note1],
+          ["link2", 2, item.url2, item.note2],
+          ["link3", 3, item.url3, item.note3]
+        ].filter(([, , u, n]) => u || n);
 
-        for (const [lk, idx, u] of linkRows) {
+        for (const [lk, idx, u, n] of linkRows) {
           const stat = linkStatsMap[lk] || { totalClicks: 0, uniqueUsers: 0 };
           const rowDiv = document.createElement("div");
           rowDiv.className = "hist-row";
@@ -1079,7 +1091,8 @@
             ? `<a href="${escapeHtml(u.trim())}" target="_blank" rel="noopener">Link ${idx}</a>`
             : `<span>Link ${idx}</span>`;
           const statHtml = `<span class="meta" style="margin:0 0 0 6px;">(${stat.totalClicks} clicks • ${stat.uniqueUsers} unique)</span>`;
-          rowDiv.innerHTML = `${linkHtml}${statHtml}`;
+          const noteHtml = n ? `<span class="hist-note">— ${escapeHtml(n)}</span>` : "";
+          rowDiv.innerHTML = `${linkHtml}${statHtml}${noteHtml}`;
 
           const detailsNode = buildLinkUserDetails(clicksData, usersData, dt, entryKey, lk);
           if (detailsNode instanceof Node) {
@@ -1110,12 +1123,15 @@
           <input type="text" data-field="title" value="${escapeHtml(item.title || "")}" />
           <label>Date</label>
           <input type="date" data-field="date" value="${escapeHtml(item.date || dt)}" />
-          <label>Link 1</label>
+          <label>Link 1 & Admin Note</label>
           <input type="url" data-field="url1" value="${escapeHtml(item.url1 || "")}" placeholder="https://..." />
-          <label>Link 2</label>
+          <input type="text" data-field="note1" value="${escapeHtml(item.note1 || "")}" placeholder="Admin note 1" />
+          <label>Link 2 & Admin Note</label>
           <input type="url" data-field="url2" value="${escapeHtml(item.url2 || "")}" placeholder="https://..." />
-          <label>Link 3</label>
+          <input type="text" data-field="note2" value="${escapeHtml(item.note2 || "")}" placeholder="Admin note 2" />
+          <label>Link 3 & Admin Note</label>
           <input type="url" data-field="url3" value="${escapeHtml(item.url3 || "")}" placeholder="https://..." />
+          <input type="text" data-field="note3" value="${escapeHtml(item.note3 || "")}" placeholder="Admin note 3" />
           <div class="inline-err" data-field="err"></div>
         `;
 
@@ -1134,7 +1150,10 @@
           date: editBox.querySelector('[data-field="date"]'),
           url1: editBox.querySelector('[data-field="url1"]'),
           url2: editBox.querySelector('[data-field="url2"]'),
-          url3: editBox.querySelector('[data-field="url3"]')
+          url3: editBox.querySelector('[data-field="url3"]'),
+          note1: editBox.querySelector('[data-field="note1"]'),
+          note2: editBox.querySelector('[data-field="note2"]'),
+          note3: editBox.querySelector('[data-field="note3"]')
         };
         const inlineErrEl = editBox.querySelector('[data-field="err"]');
 
@@ -1272,6 +1291,9 @@
       const url1 = url1El.value.trim();
       const url2 = url2El.value.trim();
       const url3 = url3El.value.trim();
+      const note1 = note1El.value.trim();
+      const note2 = note2El.value.trim();
+      const note3 = note3El.value.trim();
 
       if (!title || !date || !isValidHttpsUrl(url1)) {
         errEl.textContent = "Title, Date आणि किमान Link 1 (https://) भरा.";
@@ -1295,7 +1317,7 @@
         const dateLabel = formatDateLabel(date);
 
         const publicPayload = { title, date, dateLabel, timeLabel, url1, url2, url3, updatedAt };
-        const historyPayload = { ...publicPayload };
+        const historyPayload = { ...publicPayload, note1, note2, note3 };
 
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 12000);
