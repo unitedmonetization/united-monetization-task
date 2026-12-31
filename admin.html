@@ -45,7 +45,7 @@
     .brand-subtitle { margin: 4px 0 0; font-size: 13px; font-weight: 600; color: #e2c76b; }
     h2, h3 { color: #f8fafc; }
     label { display: block; font-size: 13px; font-weight: 600; margin-top: 10px; color: #e2e8f0; }
-    input, button {
+    input, select, button {
       width: 100%;
       padding: 11px;
       margin: 6px 0 8px;
@@ -56,6 +56,24 @@
       font-family: inherit;
       background: rgba(8, 15, 32, 0.78);
       color: #f8fafc;
+    }
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .filter-bar input {
+      flex: 1 1 180px;
+      margin: 0;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+    .filter-bar select {
+      flex: 0 1 150px;
+      margin: 0;
+      padding: 8px 10px;
+      font-size: 13px;
     }
     .link-group {
       border: 1px solid rgba(212, 175, 55, 0.35);
@@ -87,25 +105,18 @@
     .meta { font-size: 12px; color: #cbd5e1; margin-bottom: 8px; }
     .edited-badge { background: #fef3c7; color: #92400e; font-size: 11px; padding: 2px 6px; border-radius: 6px; margin-left: 6px; font-weight: 600; }
     .blocked-badge { background: #fee2e2; color: #991b1b; font-size: 11px; padding: 1px 6px; border-radius: 5px; margin-left: 5px; font-weight: 600; }
+    .user-tag-badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.2);
+      border: 1px solid rgba(125, 211, 252, 0.65);
+      color: #bae6fd;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
     .section-box { margin-top: 20px; border-top: 1px solid rgba(212, 175, 55, 0.35); padding-top: 14px; }
-
-    .tab-bar { display: flex; gap: 8px; margin-bottom: 10px; }
-    .tab-btn {
-      flex: 1;
-      margin: 0;
-      padding: 9px 10px;
-      font-size: 13px;
-      border-radius: 10px;
-      background: rgba(15, 23, 42, 0.75);
-      color: #cbd5e1;
-      border: 1px solid rgba(212, 175, 55, 0.25);
-      box-shadow: none;
-    }
-    .tab-btn.active {
-      background: linear-gradient(135deg, #1d3557 0%, #0f172a 100%);
-      color: #fef9e7;
-      border: 1px solid rgba(212, 175, 55, 0.85);
-    }
 
     .user-details {
       border: 1px solid rgba(212, 175, 55, 0.35);
@@ -133,6 +144,21 @@
     .user-row:first-child { border-top: 0; padding-top: 0; }
     .user-email { font-weight: 700; color: #f8fafc; font-size: 12px; }
     .user-sub { color: #cbd5e1; font-size: 11px; margin-top: 2px; }
+    .user-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+    .tag-edit-box {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      margin-top: 6px;
+      flex-wrap: wrap;
+    }
+    .tag-edit-box input {
+      width: 140px;
+      padding: 4px 8px;
+      margin: 0;
+      font-size: 11px;
+      border-radius: 6px;
+    }
     .user-click-details { margin: 4px 0 0; font-size: 11px; color: #cbd5e1; }
     .user-click-details summary { cursor: pointer; font-weight: 600; color: #e2c76b; display: inline-block; }
     .user-click-list { margin: 4px 0 0 14px; padding: 0; color: #e2e8f0; }
@@ -225,22 +251,17 @@
       <button id="logoutBtn" class="secondary" type="button">Logout</button>
 
       <div class="section-box">
-        <div class="tab-bar" role="tablist">
-          <button id="tabBlockedBtn" class="tab-btn active" type="button" role="tab" aria-selected="true">
-            Blocked Users
-          </button>
-          <button id="tabAllUsersBtn" class="tab-btn" type="button" role="tab" aria-selected="false">
-            All Users
-          </button>
+        <h3>All Users</h3>
+        <div class="filter-bar">
+          <input type="search" id="userSearchInput" placeholder="Email किंवा Tag शोधा..." />
+          <select id="userTagFilter">
+            <option value="ALL">All Users</option>
+            <option value="TAGGED">Tagged Only</option>
+            <option value="UNTAGGED">Untagged Only</option>
+            <option value="BLOCKED">Blocked Only</option>
+          </select>
         </div>
-
-        <div id="blockedTabPanel">
-          <div id="blockedUsersContainer" class="meta">लोड होत आहे...</div>
-        </div>
-
-        <div id="allUsersTabPanel" class="hidden">
-          <div id="allUsersContainer" class="meta">लोड होत आहे...</div>
-        </div>
+        <div id="allUsersContainer" class="meta">लोड होत आहे...</div>
       </div>
 
       <div class="section-box">
@@ -263,17 +284,17 @@
     } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
     const firebaseConfig = {
-      apiKey: "AIzaSyANLFfpXL-xKZA1IgpyMM7GcyBZ2RDYQXg",
-      authDomain: "united-monetization-dth.firebaseapp.com",
-      projectId: "united-monetization-dth",
-      storageBucket: "united-monetization-dth.firebasestorage.app",
-      messagingSenderId: "816839609735",
-      appId: "1:816839609735:web:10d70b56f5bde20b779722",
-      measurementId: "G-RWMQZJX6XF"
+      apiKey: "AIzaSyAHOCDArgznjouhzPUs1nFbxqHteEiWhQE",
+      authDomain: "united-monetization-task.firebaseapp.com",
+      databaseURL: "https://united-monetization-task-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "united-monetization-task",
+      storageBucket: "united-monetization-task.firebasestorage.app",
+      messagingSenderId: "80379076936",
+      appId: "1:80379076936:web:df3c2219155f327590937d",
+      measurementId: "G-HCLDHJJKQW"
     };
 
-    const BASE_URL =
-      "https://united-monetization-dth-default-rtdb.asia-southeast1.firebasedatabase.app/daily_links";
+    const BASE_URL = `${firebaseConfig.databaseURL}/daily_links`;
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
@@ -285,11 +306,8 @@
     const msgEl = document.getElementById("msg");
     const errEl = document.getElementById("err");
 
-    const tabBlockedBtn = document.getElementById("tabBlockedBtn");
-    const tabAllUsersBtn = document.getElementById("tabAllUsersBtn");
-    const blockedTabPanel = document.getElementById("blockedTabPanel");
-    const allUsersTabPanel = document.getElementById("allUsersTabPanel");
-    const blockedUsersContainer = document.getElementById("blockedUsersContainer");
+    const userSearchInput = document.getElementById("userSearchInput");
+    const userTagFilter = document.getElementById("userTagFilter");
     const allUsersContainer = document.getElementById("allUsersContainer");
     const historyListEl = document.getElementById("historyList");
 
@@ -304,9 +322,11 @@
     let latestClickLogsData = {};
     let latestUsersData = null;
     let latestBlockedData = {};
-    let activeUserTab = "blocked";
-    let blockedDetailsOpen = false;
+    let latestUserTagsData = {};
     let allUsersDetailsOpen = false;
+    let userSearchQuery = "";
+    let userFilterMode = "ALL";
+    const openTagEditorUids = new Set();
 
     function isValidHttpsUrl(raw) {
       try {
@@ -459,39 +479,120 @@
       return logsByUid;
     }
 
+    function getUserTagValue(uid) {
+      const raw = latestUserTagsData?.[uid];
+      if (!raw) return "";
+      if (typeof raw === "string") return raw.trim();
+      return String(raw.tag || "").trim();
+    }
+
     function collectAllUserRecords(usersData, blockedData, clicksData) {
       const clicksMap = computeClicksByUser(clicksData);
       const uidSet = new Set([
         ...Object.keys(usersData || {}),
         ...Object.keys(blockedData || {}),
-        ...Object.keys(clicksMap)
+        ...Object.keys(clicksMap),
+        ...Object.keys(latestUserTagsData || {})
       ]);
 
       const records = [];
       for (const uid of uidSet) {
         const uInfo = usersData?.[uid] || {};
         const bInfo = blockedData?.[uid] || {};
-        const email = uInfo.email || bInfo.email || uid;
+        const tInfo = latestUserTagsData?.[uid] || {};
+        const email = uInfo.email || bInfo.email || tInfo.email || uid;
         const isBlocked = Boolean(blockedData?.[uid]);
+        const tag = getUserTagValue(uid);
         const uniqueClicks = clicksMap[uid]?.uniqueClicks || 0;
         const totalClicks = clicksMap[uid]?.totalClicks || 0;
         const lastClickAt = Number(uInfo.lastClickAt) || 0;
-        records.push({ uid, email, isBlocked, uniqueClicks, totalClicks, lastClickAt });
+        records.push({ uid, email, isBlocked, tag, uniqueClicks, totalClicks, lastClickAt });
       }
 
       records.sort((a, b) => b.uniqueClicks - a.uniqueClicks || b.totalClicks - a.totalClicks || a.email.localeCompare(b.email));
       return records;
     }
 
-    function setUserTab(tabName) {
-      activeUserTab = tabName;
-      const isBlockedTab = tabName === "blocked";
-      tabBlockedBtn.classList.toggle("active", isBlockedTab);
-      tabAllUsersBtn.classList.toggle("active", !isBlockedTab);
-      tabBlockedBtn.setAttribute("aria-selected", String(isBlockedTab));
-      tabAllUsersBtn.setAttribute("aria-selected", String(!isBlockedTab));
-      blockedTabPanel.classList.toggle("hidden", !isBlockedTab);
-      allUsersTabPanel.classList.toggle("hidden", isBlockedTab);
+    function syncTagFilterOptions(allRecords) {
+      const prevVal = userFilterMode;
+      const uniqueTags = Array.from(
+        new Set(allRecords.map((r) => r.tag).filter(Boolean))
+      ).sort((a, b) => a.localeCompare(b));
+
+      userTagFilter.innerHTML = `
+        <option value="ALL">All Users</option>
+        <option value="TAGGED">Tagged Only</option>
+        <option value="UNTAGGED">Untagged Only</option>
+        <option value="BLOCKED">Blocked Only</option>
+      `;
+
+      for (const t of uniqueTags) {
+        const opt = document.createElement("option");
+        opt.value = `TAG:${t}`;
+        opt.textContent = `Tag: ${t}`;
+        userTagFilter.appendChild(opt);
+      }
+
+      const validValues = new Set(["ALL", "TAGGED", "UNTAGGED", "BLOCKED", ...uniqueTags.map((t) => `TAG:${t}`)]);
+      userFilterMode = validValues.has(prevVal) ? prevVal : "ALL";
+      userTagFilter.value = userFilterMode;
+    }
+
+    function filterAllUserRecords(allRecords) {
+      const q = String(userSearchQuery || "").trim().toLowerCase();
+      return allRecords.filter((rec) => {
+        if (userFilterMode === "TAGGED" && !rec.tag) return false;
+        if (userFilterMode === "UNTAGGED" && rec.tag) return false;
+        if (userFilterMode === "BLOCKED" && !rec.isBlocked) return false;
+        if (userFilterMode.startsWith("TAG:")) {
+          const targetTag = userFilterMode.slice(4);
+          if (rec.tag !== targetTag) return false;
+        }
+        if (q) {
+          const hay = `${rec.email} ${rec.tag}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    async function saveUserTag(user, uid, email, tagValue) {
+      if (!user || !uid) return;
+      const cleanTag = String(tagValue || "").trim().slice(0, 24);
+      clearStatus();
+
+      try {
+        const idToken = await user.getIdToken(true);
+        const encUid = encodeURIComponent(uid);
+        const url = `${BASE_URL}/user_tags/${encUid}.json?auth=${encodeURIComponent(idToken)}`;
+
+        const res = cleanTag
+          ? await fetch(url, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ tag: cleanTag, email: email || "", updatedAt: Date.now() }),
+              cache: "no-store"
+            })
+          : await fetch(url, { method: "DELETE", cache: "no-store" });
+
+        if (!res.ok) {
+          const errJson = await res.json().catch(() => ({}));
+          throw new Error(errJson?.error || `HTTP ${res.status}`);
+        }
+
+        if (cleanTag) {
+          latestUserTagsData[uid] = { tag: cleanTag, email: email || "", updatedAt: Date.now() };
+        } else {
+          delete latestUserTagsData[uid];
+        }
+
+        openTagEditorUids.delete(uid);
+        renderAllUsers();
+        renderHistoryCards(user);
+        msgEl.textContent = cleanTag ? `${email} साठी "${cleanTag}" टॅग सेव्ह झाला.` : `${email} चा टॅग काढला.`;
+      } catch (e) {
+        errEl.textContent = e?.message || "टॅग सेव्ह करता आला नाही.";
+      }
     }
 
     function buildUserClickHistoryDetails(uid, logsByUid, taskMetaMap) {
@@ -534,46 +635,99 @@
       return details;
     }
 
-    function renderUsersDropdownPanel({ container, records, summaryText, emptyText, isOpen, onToggle, logsByUid, taskMetaMap }) {
-      container.innerHTML = "";
+    function renderAllUsers() {
+      const allRecords = collectAllUserRecords(
+        latestUsersData || {},
+        latestBlockedData || {},
+        latestClicksData || {}
+      );
+      syncTagFilterOptions(allRecords);
+
+      const filteredRecords = filterAllUserRecords(allRecords);
+      const logsByUid = collectAllUserLogsByUid(latestClickLogsData || {});
+      const taskMetaMap = buildTaskMetaMap(latestHistData || {});
+      const hasFilter = Boolean(userSearchQuery.trim()) || userFilterMode !== "ALL";
+
+      allUsersContainer.innerHTML = "";
 
       const details = document.createElement("details");
       details.className = "user-details";
-      details.open = Boolean(isOpen);
+      details.open = Boolean(allUsersDetailsOpen || hasFilter);
 
       const summary = document.createElement("summary");
-      summary.textContent = `Details (${records.length}) — ${summaryText}`;
+      summary.textContent = hasFilter
+        ? `Details (${filteredRecords.length}) — फिल्टर (${allRecords.length} पैकी)`
+        : `Details (${filteredRecords.length}) — सर्व युजर्स पाहण्यासाठी क्लिक करा`;
       details.appendChild(summary);
 
       details.addEventListener("toggle", () => {
-        onToggle(details.open);
+        allUsersDetailsOpen = details.open;
       });
 
-      if (!records.length) {
+      if (!filteredRecords.length) {
         const emptyDiv = document.createElement("div");
         emptyDiv.className = "meta";
         emptyDiv.style.margin = "10px 0 0";
-        emptyDiv.textContent = emptyText;
+        emptyDiv.textContent = hasFilter ? "या फिल्टरनुसार कोणताही युजर सापडला नाही." : "अजून कोणताही युजर नोंदवलेला नाही.";
         details.appendChild(emptyDiv);
-        container.appendChild(details);
+        allUsersContainer.appendChild(details);
         return;
       }
 
       const ul = document.createElement("ul");
       ul.className = "user-list";
 
-      for (const rec of records) {
+      for (const rec of filteredRecords) {
         const li = document.createElement("li");
         li.className = "user-row";
 
         const infoDiv = document.createElement("div");
         const statusBadge = rec.isBlocked ? `<span class="blocked-badge">Blocked</span>` : "";
+        const tagBadge = rec.tag ? `<span class="user-tag-badge">${escapeHtml(rec.tag)}</span>` : "";
         const lastSeen = rec.lastClickAt ? `<div class="user-sub">शेवटचा क्लिक: ${escapeHtml(formatTime(rec.lastClickAt))}</div>` : "";
         infoDiv.innerHTML = `
-          <div class="user-email">${escapeHtml(rec.email)}${statusBadge}<span class="unique-pill">${rec.uniqueClicks} unique • ${rec.totalClicks} total</span></div>
+          <div class="user-email">${escapeHtml(rec.email)}${tagBadge}${statusBadge}<span class="unique-pill">${rec.uniqueClicks} unique • ${rec.totalClicks} total</span></div>
           ${lastSeen}
         `;
+
+        if (openTagEditorUids.has(rec.uid)) {
+          const tagBox = document.createElement("div");
+          tagBox.className = "tag-edit-box";
+
+          const tagInput = document.createElement("input");
+          tagInput.type = "text";
+          tagInput.value = rec.tag || "";
+          tagInput.placeholder = "उदा. VIP / Core";
+          tagInput.maxLength = 24;
+
+          const saveTagBtn = document.createElement("button");
+          saveTagBtn.type = "button";
+          saveTagBtn.className = "mini success";
+          saveTagBtn.textContent = "Save";
+          saveTagBtn.addEventListener("click", (e) => {
+            e.preventDefault();
+            saveUserTag(auth.currentUser, rec.uid, rec.email, tagInput.value);
+          });
+
+          const clearTagBtn = document.createElement("button");
+          clearTagBtn.type = "button";
+          clearTagBtn.className = "mini secondary";
+          clearTagBtn.textContent = "Clear";
+          clearTagBtn.addEventListener("click", (e) => {
+            e.preventDefault();
+            saveUserTag(auth.currentUser, rec.uid, rec.email, "");
+          });
+
+          tagBox.appendChild(tagInput);
+          tagBox.appendChild(saveTagBtn);
+          tagBox.appendChild(clearTagBtn);
+          infoDiv.appendChild(tagBox);
+        }
+
         infoDiv.appendChild(buildUserClickHistoryDetails(rec.uid, logsByUid, taskMetaMap));
+
+        const actionsDiv = document.createElement("div");
+        actionsDiv.className = "user-actions";
 
         const blockBtn = document.createElement("button");
         blockBtn.type = "button";
@@ -584,46 +738,30 @@
           toggleBlockUser(auth.currentUser, rec.uid, rec.email, !rec.isBlocked);
         });
 
+        const tagBtn = document.createElement("button");
+        tagBtn.type = "button";
+        tagBtn.className = "mini secondary";
+        tagBtn.textContent = rec.tag ? "Edit Tag" : "Set Tag";
+        tagBtn.addEventListener("click", (e) => {
+          e.preventDefault();
+          if (openTagEditorUids.has(rec.uid)) {
+            openTagEditorUids.delete(rec.uid);
+          } else {
+            openTagEditorUids.add(rec.uid);
+          }
+          renderAllUsers();
+        });
+
+        actionsDiv.appendChild(blockBtn);
+        actionsDiv.appendChild(tagBtn);
+
         li.appendChild(infoDiv);
-        li.appendChild(blockBtn);
+        li.appendChild(actionsDiv);
         ul.appendChild(li);
       }
 
       details.appendChild(ul);
-      container.appendChild(details);
-    }
-
-    function renderUserTabs() {
-      const allRecords = collectAllUserRecords(
-        latestUsersData || {},
-        latestBlockedData || {},
-        latestClicksData || {}
-      );
-      const blockedRecords = allRecords.filter((r) => r.isBlocked);
-      const logsByUid = collectAllUserLogsByUid(latestClickLogsData || {});
-      const taskMetaMap = buildTaskMetaMap(latestHistData || {});
-
-      renderUsersDropdownPanel({
-        container: blockedUsersContainer,
-        records: blockedRecords,
-        summaryText: "ब्लॉक युजर्स पाहण्यासाठी क्लिक करा",
-        emptyText: "कोणताही युजर ब्लॉक नाही.",
-        isOpen: blockedDetailsOpen,
-        onToggle: (open) => { blockedDetailsOpen = open; },
-        logsByUid,
-        taskMetaMap
-      });
-
-      renderUsersDropdownPanel({
-        container: allUsersContainer,
-        records: allRecords,
-        summaryText: "सर्व युजर्स पाहण्यासाठी क्लिक करा",
-        emptyText: "अजून कोणताही युजर नोंदवलेला नाही.",
-        isOpen: allUsersDetailsOpen,
-        onToggle: (open) => { allUsersDetailsOpen = open; },
-        logsByUid,
-        taskMetaMap
-      });
+      allUsersContainer.appendChild(details);
     }
 
     async function toggleBlockUser(user, uid, email, shouldBlock) {
@@ -657,7 +795,7 @@
           delete latestBlockedData[uid];
         }
 
-        renderUserTabs();
+        renderAllUsers();
         renderHistoryCards(user);
         msgEl.textContent = `${email} ${shouldBlock ? "ब्लॉक" : "अनलॉक"} झाला.`;
       } catch (e) {
@@ -709,9 +847,11 @@
       for (const [uid, cnt] of entries) {
         const email = usersData?.[uid]?.email || uid;
         const isBlocked = Boolean(latestBlockedData?.[uid]);
+        const tag = getUserTagValue(uid);
+        const tagBadge = tag ? `<span class="user-tag-badge">${escapeHtml(tag)}</span>` : "";
 
         const li = document.createElement("li");
-        li.innerHTML = `${escapeHtml(email)} <strong>(${Number(cnt)} clicks)</strong>${isBlocked ? `<span class="blocked-badge">Blocked</span>` : ""}`;
+        li.innerHTML = `${escapeHtml(email)}${tagBadge} <strong>(${Number(cnt)} clicks)</strong>${isBlocked ? `<span class="blocked-badge">Blocked</span>` : ""}`;
 
         const btn = document.createElement("button");
         btn.type = "button";
@@ -1026,15 +1166,17 @@
       let clickLogsData = {};
       let usersData = {};
       let blockedData = {};
+      let tagsData = {};
 
       try {
         const idToken = await user.getIdToken();
-        const [resHist, resClicks, resUsers, resBlocked, resLogs] = await Promise.all([
+        const [resHist, resClicks, resUsers, resBlocked, resLogs, resTags] = await Promise.all([
           fetch(`${BASE_URL}/history.json?auth=${encodeURIComponent(idToken)}`, { cache: "no-store" }),
           fetch(`${BASE_URL}/clicks.json?auth=${encodeURIComponent(idToken)}`, { cache: "no-store" }),
           fetch(`${BASE_URL}/users.json?auth=${encodeURIComponent(idToken)}`, { cache: "no-store" }),
           fetch(`${BASE_URL}/blocked_users.json?auth=${encodeURIComponent(idToken)}`, { cache: "no-store" }),
-          fetch(`${BASE_URL}/click_logs.json?auth=${encodeURIComponent(idToken)}`, { cache: "no-store" })
+          fetch(`${BASE_URL}/click_logs.json?auth=${encodeURIComponent(idToken)}`, { cache: "no-store" }),
+          fetch(`${BASE_URL}/user_tags.json?auth=${encodeURIComponent(idToken)}`, { cache: "no-store" })
         ]);
         if (!resHist.ok) throw new Error(`HTTP ${resHist.status}`);
 
@@ -1043,6 +1185,7 @@
         usersData = resUsers.ok ? await resUsers.json() : {};
         blockedData = resBlocked.ok ? (await resBlocked.json()) || {} : {};
         clickLogsData = resLogs.ok ? (await resLogs.json()) || {} : {};
+        tagsData = resTags.ok ? (await resTags.json()) || {} : {};
       } catch (e) {
         historyListEl.textContent = `हिस्ट्री लोड झाली नाही: ${e?.message || ""}`;
         return;
@@ -1053,8 +1196,9 @@
       latestClickLogsData = clickLogsData;
       latestUsersData = usersData;
       latestBlockedData = blockedData;
+      latestUserTagsData = tagsData;
 
-      renderUserTabs();
+      renderAllUsers();
 
       try {
         renderHistoryCards(user);
@@ -1077,8 +1221,14 @@
       );
     }
 
-    tabBlockedBtn.addEventListener("click", () => setUserTab("blocked"));
-    tabAllUsersBtn.addEventListener("click", () => setUserTab("all"));
+    userSearchInput.addEventListener("input", () => {
+      userSearchQuery = userSearchInput.value;
+      renderAllUsers();
+    });
+    userTagFilter.addEventListener("change", () => {
+      userFilterMode = userTagFilter.value;
+      renderAllUsers();
+    });
 
     onAuthStateChanged(auth, async (user) => {
       clearStatus();
@@ -1088,7 +1238,6 @@
       if (loggedIn) {
         activeUser.textContent = `Logged in: ${user.email}`;
         if (!dateEl.value) dateEl.value = todayLocalIsoDate();
-        setUserTab(activeUserTab);
         await loadExistingTask(user);
         await loadAdminHistory(user);
       }
